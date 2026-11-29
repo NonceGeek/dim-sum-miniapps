@@ -221,3 +221,18 @@ test('result cards display every distinct entry pronunciation in order separated
   assert.equal(normalized.allJyutping, 'hang4 / haang4 / hong4 / hang6')
   assert.equal(normalized.jyutping, 'hang4')
 })
+
+
+test('horizontal native scrolling never writes scroll-left; explicit reset returns it to zero', () => {
+  const { page } = pageSetup()
+  const updates = []
+  page.setData = (update, callback) => { updates.push(update); Object.assign(page.data, update); callback?.() }
+  page.onSuggestionScroll({ detail: { scrollLeft: 120 } })
+  page.onSuggestionScroll({ detail: { scrollLeft: 240 } })
+  assert.equal(updates.length, 0)
+  assert.equal(page._suggestionScrollOffset, 240)
+  page.resetSuggestionScroll()
+  assert.equal(updates[0].suggestionScrollLeft, 240)
+  assert.equal(updates[1].suggestionScrollLeft, 0)
+  assert.equal(page.data.suggestionScrollLeft, 0)
+})

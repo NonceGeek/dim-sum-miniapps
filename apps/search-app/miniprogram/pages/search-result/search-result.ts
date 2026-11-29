@@ -44,6 +44,7 @@ Page({
       this._sectionObservers.delete(section)
     }
   },
+  _suggestionScrollOffset: 0,
   _resultViewportHeight: 0,
   _mediaVisible: true,
   _videos: null as VideoAnalytics | null,
@@ -82,6 +83,7 @@ Page({
     if (!retry) {
       try { saveSearchHistory(keyword) } catch (error) { console.warn('History save failed', error) }
     }
+    this.resetSuggestionScroll()
     // A scroll command is separate from the position reported by native scrolling.
     this.setData({ resultScrollTop: this.data.modelScrollOffset }, () => {
       this.setData({ resultScrollTop: 0 })
@@ -111,7 +113,14 @@ Page({
     }
   },
   onSuggestionScroll(event: WechatMiniprogram.CustomEvent<{ scrollLeft: number }>) {
-    this.setData({ suggestionScrollLeft: event.detail.scrollLeft })
+    // Record native movement without sending a scroll command back to the view.
+    this._suggestionScrollOffset = event.detail.scrollLeft
+  },
+  resetSuggestionScroll() {
+    this.setData({ suggestionScrollLeft: this._suggestionScrollOffset }, () => {
+      this._suggestionScrollOffset = 0
+      this.setData({ suggestionScrollLeft: 0 })
+    })
   },
   async onSuggestionTap(event: WechatMiniprogram.BaseEvent<WechatMiniprogram.IAnyObject, { id: string }>) {
     const tag = this.data.suggestionTags.find(item => item.id === event.currentTarget.dataset.id)
@@ -123,7 +132,8 @@ Page({
     const original = this.data.suggestionTags.find(item => item.id === String(this.data.primaryCorpusId))
     const remaining = this.data.suggestionTags.filter(item => item.id !== tag.id && item.id !== original?.id)
     const suggestionTags = original ? (tag.id === original.id ? [original, ...remaining] : [original, tag, ...remaining]) : [tag, ...remaining]
-    this.setData({ suggestionTags, suggestionScrollLeft: 0, selectedSuggestionId: tag.id, primaryLoading: true, primaryError: '', playingUrl: '' })
+    this.resetSuggestionScroll()
+    this.setData({ suggestionTags, selectedSuggestionId: tag.id, primaryLoading: true, primaryError: '', playingUrl: '' })
     try {
       const response = await fetchSearch(tag.data, this.data.requestId, { primaryOnly: true })
       if (serial !== searchSerial || selection !== primarySerial) return
