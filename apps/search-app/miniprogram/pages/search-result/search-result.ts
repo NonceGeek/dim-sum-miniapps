@@ -129,11 +129,7 @@ Page({
     this.clearSectionObservers(['primary'])
     const selection = ++primarySerial
     this._audio?.stop()
-    const original = this.data.suggestionTags.find(item => item.id === String(this.data.primaryCorpusId))
-    const remaining = this.data.suggestionTags.filter(item => item.id !== tag.id && item.id !== original?.id)
-    const suggestionTags = original ? (tag.id === original.id ? [original, ...remaining] : [original, tag, ...remaining]) : [tag, ...remaining]
-    this.resetSuggestionScroll()
-    this.setData({ suggestionTags, selectedSuggestionId: tag.id, primaryLoading: true, primaryError: '', playingUrl: '' })
+    this.setData({ selectedSuggestionId: tag.id, primaryLoading: true, primaryError: '', playingUrl: '' })
     try {
       const response = await fetchSearch(tag.data, this.data.requestId, { primaryOnly: true })
       if (serial !== searchSerial || selection !== primarySerial) return

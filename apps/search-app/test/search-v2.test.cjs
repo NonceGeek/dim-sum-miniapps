@@ -130,13 +130,13 @@ test('failed tag selection keeps the displayed primary and permits retry', async
   assert.equal(page.data.direct[0].id, '3'); assert.equal(page.data.primaryError, '')
 })
 
-test('selected suggestion moves to second slot while original stays first; search shows matching skeletons', async () => {
+test('selecting suggestions preserves label order and horizontal position', async () => {
   const { page, pending } = pageSetup()
   page.data.suggestionTags.unshift({ id: '42', data: '船', category: 'test' })
   page.data.suggestionScrollLeft = 250
   const chooseLast = page.onSuggestionTap(tap({ id: '4' }))
-  assert.equal(page.data.suggestionTags[0].id, '42'); assert.equal(page.data.suggestionTags[1].id, '4')
-  assert.equal(page.data.selectedSuggestionId, '4'); assert.equal(page.data.suggestionScrollLeft, 0)
+  assert.equal(page.data.suggestionTags[0].id, '42'); assert.equal(page.data.suggestionTags[2].id, '4')
+  assert.equal(page.data.selectedSuggestionId, '4'); assert.equal(page.data.suggestionScrollLeft, 250)
   assert.equal(page.data.primaryLoading, true)
   const template = fs.readFileSync('apps/search-app/miniprogram/pages/search-result/search-result.wxml', 'utf8')
   assert.match(template, /wx:if="\{\{loading\}\}"[^>]*class="search-skeleton"/)

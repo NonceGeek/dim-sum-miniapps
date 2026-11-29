@@ -41,7 +41,7 @@
     <view wx:elif="{{error}}" class="empty-state"><text class="empty-state__text">{{error}}</text><button class="retry-button" size="mini" hover-class="retry-button--pressed" bindtap="onRetry"><t-icon name="refresh" size="28rpx" /><text>重新加载</text></button></view>
     <block wx:else>
       <scroll-view wx:if="{{suggestionTags.length}}" class="media-filter-scroll suggestion-scroll" scroll-left="{{suggestionScrollLeft}}" bindscroll="onSuggestionScroll" scroll-x show-scrollbar="{{false}}"><view class="media-filter-list"><button wx:for="{{suggestionTags}}" wx:key="id" class="media-filter {{selectedSuggestionId === item.id ? 'media-filter--active' : ''}}" data-id="{{item.id}}" bindtap="onSuggestionTap">{{item.data}}</button></view></scroll-view>
-      <view wx:if="{{primaryLoading}}" class="result-hint">正在加载精准匹配…</view>
+      <view wx:if="{{primaryLoading}}" class="search-skeleton" aria-label="正在加载精准匹配" aria-busy="true"><template is="primary-loading" /></view>
       <view wx:elif="{{primaryError}}" class="result-hint">{{primaryError}}</view>
       <view wx:if="{{!primaryLoading && !direct.length && (related.length || recommended.length)}}" class="result-hint">未找到精准匹配，以下是相关内容</view>
       <view wx:if="{{!primaryLoading && !direct.length && !related.length && !recommended.length && (semanticStatus === 'success' || semanticStatus === 'fallback') && primaryStatus !== 'error' && !mediaType}}" class="empty-state"><text class="empty-state__text">未找到与「{{searchedKeyword}}」相关的结果</text></view>
