@@ -87,6 +87,10 @@
 .page button.media-filter { flex: none; display: inline-flex !important; align-items: center; justify-content: center; width: auto !important; min-height: 64rpx; margin: 0; padding: 0 22rpx; border-radius: var(--ds-radius-button, 999rpx); background: transparent; color: var(--ds-text-secondary); font-size: 28rpx; line-height: 40rpx; }
 .page button.media-filter--active { background: var(--ds-home-blue-soft); color: var(--ds-primary); font-weight: 600; }
 
+.suggestion-scroll .media-filter-list { padding: 0 32rpx; box-sizing: border-box; }
+.page .suggestion-scroll button.media-filter { border: 1rpx solid var(--ds-border); background: var(--ds-surface-low); }
+.page .suggestion-scroll button.media-filter--active { border-color: var(--ds-primary-20); background: var(--ds-home-blue-soft); }
+
 
 .entry-model { margin-top: 24rpx; }
 
@@ -110,3 +114,7 @@
 
 .search-native { font-size: 32rpx; }
 .page .search-submit { font-size: 26rpx; }
+
+.suggestion-skeleton { display: flex; gap: 8rpx; padding: 0 32rpx; margin-bottom: 24rpx; overflow: hidden; }
+.suggestion-skeleton__pill { flex: none; width: 104rpx; height: 64rpx; border-radius: var(--ds-radius-button, 999rpx); }
+.suggestion-skeleton__pill:first-child { width: 72rpx; }

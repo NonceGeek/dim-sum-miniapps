@@ -3,5 +3,5 @@ export const API = {
   baseUrl: "https://search.aidimsum.com/api/miniprogram",
   authBaseUrl: "https://search.aidimsum.com/api/miniprogram",
   miniprogramApp: "search-app",
-  version: "20261104",
+  version: "20261128",
 };

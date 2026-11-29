@@ -8,9 +8,18 @@ export function mediaError(code?: number): ErrorType {
   if (code === 10001) return 'unsupported'
   return 'unknown'
 }
-export function observeAudio(player: WechatMiniprogram.InnerAudioContext, url: string, context: MediaContext & { surface: 'search_result' | 'entry_detail'; target: 'expression' | 'example'; senseIndex: number; exampleIndex?: number }) {
+export type AudioTarget =
+  | { schemaVersion?: 1; target: 'expression' | 'example'; senseIndex: number; exampleIndex?: number }
+  | { schemaVersion: 2; target: 'asset' }
+  | { schemaVersion: 2; target: 'block'; sectionIndex: number; blockIndex: number }
+  | { schemaVersion: 2; target: 'example'; sectionIndex: number; blockIndex: number; exampleIndex: number }
+export function observeAudio(player: WechatMiniprogram.InnerAudioContext, url: string, context: MediaContext & { surface: 'search_result' | 'entry_detail' } & AudioTarget) {
   const audioId = resourcePath(url)
-  if (!audioId || audioId.length > 300 || context.senseIndex > 100 || (context.target === 'example' && (context.exampleIndex === undefined || context.exampleIndex > 2))) return { cancel() {}, resume() {} }
+  const validIndex = (value: number | undefined, max: number) => Number.isInteger(value) && value! >= 0 && value! <= max
+  const validTarget = context.schemaVersion === 2
+    ? context.target === 'asset' || (validIndex(context.sectionIndex, 10000) && validIndex(context.blockIndex, 10000) && (context.target !== 'example' || validIndex(context.exampleIndex, 10000)))
+    : validIndex(context.senseIndex, 100) && (context.target !== 'example' || validIndex(context.exampleIndex, 2))
+  if (!audioId || audioId.length > 300 || !validTarget) return { cancel() {}, resume() {} }
   const props = { ...context, audioId, playSessionId: createRequestId() }
   let loadAttemptId = createRequestId()
   let played = false

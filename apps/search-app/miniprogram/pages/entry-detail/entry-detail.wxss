@@ -29,7 +29,7 @@
 
 .structured-section { margin-top: 40rpx; }
 .structured-section + .structured-section { margin-top: 52rpx; padding-top: 32rpx; border-top: 1rpx solid var(--ds-border); }
-.section-pronunciation { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; padding-bottom: 32rpx; border-bottom: 1rpx solid var(--ds-border); }
+.section-pronunciation { display: flex; align-items: center; justify-content: space-between; gap: 20rpx; }
 .section-pronunciation__label { color: var(--ds-outline); font-size: 28rpx; line-height: 38rpx; }
 .structured-block { margin-top: 40rpx; }
 .structured-block:first-child { margin-top: 0; }

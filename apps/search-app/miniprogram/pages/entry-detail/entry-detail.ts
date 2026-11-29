@@ -9,7 +9,7 @@ import { isFavorite, toggleFavorite } from '../../utils/favorites'
 import { buildDetailContent } from '../../utils/detail-content'
 import { openModelViewer } from '../../utils/model-viewer'
 import { applyAppearance } from '../../utils/appearance'
-import { fetchEntry, type DisplayEntry } from '../../utils/search-v2'
+import { findAudioTarget, fetchEntry, type DisplayEntry } from '../../utils/search-v2'
 
 Page({
   data: { shareVisible: false, feedbackVisible: false, shareExample: '', feedbackTypes: ['内容有误', '发音问题', '功能建议', '其他问题'], feedbackType: 0, feedbackText: '', feedbackSubmitting: false, detailBottomSpace: 180, showLearning: false, favorited: false, learnExpanded: false, meaningRevealed: false, practiceCompleted: false, practiceMeaning: '', practiceAudio: '', modelScrollOffset: 0, modelViewportTop: 0, modelViewportBottom: 0, id: '', detailContent: null as ReturnType<typeof buildDetailContent> | null, entry: null as DisplayEntry | null, loading: true, error: '', unavailable: false, playingUrl: '' },
@@ -141,18 +141,15 @@ Page({
     const data = event.currentTarget.dataset
     return { entryId: String(data.entryId || ''), ...(this._searchQuery ? { query: this._searchQuery, section: this._searchSection } : {}) }
   },
-  onPlayAudio(event: WechatMiniprogram.BaseEvent<WechatMiniprogram.IAnyObject, { url: string }>) {
+  onPlayAudio(event: WechatMiniprogram.BaseEvent<WechatMiniprogram.IAnyObject, { url: string; sectionIndex?: number; blockIndex?: number; exampleIndex?: number }>) {
     const url = event.currentTarget.dataset.url
     const entry = this.data.entry
     if (entry) {
-      let senseIndex = 0
-      let exampleIndex: number | undefined
-      entry.content.sections.forEach((section, index) => section.blocks.forEach(block => {
-        if (block.type === 'audio' && block.url === url) senseIndex = index
-        const found = block.examples?.findIndex(example => example.audioUrl === url) ?? -1
-        if (found >= 0) { senseIndex = index; exampleIndex = found }
-      }))
-      this.audio().play(url, this.data.playingUrl, (playingUrl: string) => this.setData({ playingUrl }), { entryId: entry.id, surface: 'entry_detail', target: exampleIndex === undefined ? 'expression' : 'example', senseIndex, ...(exampleIndex === undefined ? {} : { exampleIndex }) })
+      const { sectionIndex, blockIndex, exampleIndex } = event.currentTarget.dataset
+      const target = sectionIndex !== undefined && blockIndex !== undefined
+        ? { schemaVersion: 2 as const, sectionIndex: Number(sectionIndex), blockIndex: Number(blockIndex), ...(exampleIndex === undefined ? { target: 'block' as const } : { target: 'example' as const, exampleIndex: Number(exampleIndex) }) }
+        : findAudioTarget(entry, url)
+      this.audio().play(url, this.data.playingUrl, (playingUrl: string) => this.setData({ playingUrl }), target ? { entryId: entry.id, surface: 'entry_detail', ...target } : undefined)
     } else this.audio().play(url, this.data.playingUrl, (playingUrl: string) => this.setData({ playingUrl }))
   },
 })

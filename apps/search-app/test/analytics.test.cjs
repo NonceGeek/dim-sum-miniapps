@@ -128,3 +128,28 @@ test('audio retries get new attempt IDs and feedback codes exclude arbitrary err
   assert.equal(batch(a.requests[2]).events[0].props.errorCode, 'SERVICE_UNAVAILABLE')
   assert.ok(!JSON.stringify(batch(a.requests[2])).includes('secret-text'))
 })
+
+test('v2 audio emits asset/block/example locations without legacy sense indices', () => {
+  const a = setup(), { observeAudio } = a.load('utils/media-analytics.ts')
+  const targets = [
+    { schemaVersion: 2, target: 'asset' },
+    { schemaVersion: 2, target: 'block', sectionIndex: 2, blockIndex: 5 },
+    { schemaVersion: 2, target: 'example', sectionIndex: 3, blockIndex: 7, exampleIndex: 4 },
+  ]
+  for (const target of targets) {
+    let play
+    observeAudio({ onPlay: fn => { play = fn }, onError() {}, onStop() {}, onEnded() {} }, 'https://cdn.test/a.mp3?secret=x', { entryId: 'e', surface: 'entry_detail', ...target })
+    assert.equal(typeof play, 'function')
+    play()
+  }
+  a.flushAnalytics()
+  const events = batch(a.requests[0]).events
+  assert.equal(events.length, 3)
+  for (const event of events) {
+    assert.equal(event.props.schemaVersion, 2); assert.equal('senseIndex' in event.props, false)
+    assert.equal(event.props.audioId, '/a.mp3')
+  }
+  assert.equal('sectionIndex' in events[0].props, false)
+  assert.equal('exampleIndex' in events[1].props, false)
+  assert.equal(events[2].props.exampleIndex, 4)
+})

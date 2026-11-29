@@ -8,10 +8,12 @@ export const blockLabels: Record<string, string> = {
   audio: '音频', video: '视频', image: '图片', model3d: '3D 模型', voxel: '体素模型',
 }
 export function buildDetailContent(entry: DisplayEntry) {
-  const sections = entry.content.sections.map(section => {
+  const sections = entry.content.sections.map((section, sectionIndex) => {
     const firstAudio = section.blocks.findIndex(block => block.type === 'audio' && block.url)
-    const visible = section.blocks.filter((block, index) => index !== firstAudio && block.type !== 'introduction' && Boolean(block.text || block.url || block.examples?.length))
+    const visible = section.blocks.map((block, blockIndex) => ({ ...block, blockIndex })).filter((block, index) => index !== firstAudio && block.type !== 'introduction' && Boolean(block.text || block.url || block.examples?.length))
     return {
+      sectionIndex,
+      audioBlockIndex: firstAudio,
       jyutping: section.jyutping,
       audio: firstAudio >= 0 ? section.blocks[firstAudio].url : null,
       blocks: visible.map((block, index) => ({ ...block,
