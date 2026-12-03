@@ -1,5 +1,6 @@
+import { apiErrorMessage } from '../../utils/api-error'
 import { restoreLoginState } from '../../utils/auth'
-import { API } from '../../config/api'
+import { getAppVersion } from '../../utils/version'
 import { trackPage, feedbackOutcome } from '../../utils/analytics'
 import { applyAppearance } from '../../utils/appearance'
 import { showCommonDialog } from '@dim-sum/common-dialog'
@@ -8,17 +9,8 @@ import request from '../../utils/http'
 import { createRequestId, getAnonymousId } from '../../utils/identity'
 
 const feedbackTypeCodes = ['content_error', 'audio_issue', 'suggestion', 'other']
-const feedbackErrors: Record<string, string> = {
-  INVALID_FEEDBACK: '请检查反馈类型及内容（1–300 字）',
-  INVALID_TOKEN: '登录状态已失效，请重新登录',
-  REQUEST_CONFLICT: '该反馈的提交内容已变化，请修改后重新提交',
-  ENTRY_UNAVAILABLE: '关联内容已不可用，请重新提交通用反馈',
-  BODY_TOO_LARGE: '反馈内容过长，请精简后重试',
-  RATE_LIMITED: '提交较频繁，请 10 分钟后再试',
-  SERVICE_UNAVAILABLE: '服务暂不可用，请稍后重试',
-}
 Page({
-  data: { themeSheetVisible: false, themeOptions: [] as { label: string; value: string; color: string }[], isLoggedIn: false, displayName: '游客', avatarText: '点', avatarUrl: '', version: API.version, historyCount: 0, activePopup: '', feedbackTypes: ['内容有误', '发音问题', '功能建议', '其他问题'], feedbackTypeIndex: 0, feedbackText: '', feedbackSubmitting: false, feedbackRequestId: '', feedbackSignature: '', menuItems: [
+  data: { themeSheetVisible: false, themeOptions: [] as { label: string; value: string; color: string }[], isLoggedIn: false, displayName: '游客', avatarText: '点', avatarUrl: '', version: getAppVersion(), historyCount: 0, activePopup: '', feedbackTypes: ['内容有误', '发音问题', '功能建议', '其他问题'], feedbackTypeIndex: 0, feedbackText: '', feedbackSubmitting: false, feedbackRequestId: '', feedbackSignature: '', menuItems: [
     { key: 'history', icon: 'history', title: '最近查询', hint: '' },
     { key: 'appearance', icon: 'sunny', title: '外观模式', hint: '' },
     { key: 'feedback', icon: 'service', title: '问题反馈', hint: '欢迎提建议' },
@@ -119,11 +111,7 @@ Page({
       const bar = this.getTabBar(); if (bar) bar.setData({ hidden: false })
       wx.showToast({ title: '反馈已提交', icon: 'success' })
     } catch (error) {
-      const failure = error as { data?: { error?: string | { code?: string; message?: string }; code?: string }; statusCode?: number }
-      const apiError = failure.data?.error
-      const code = (typeof apiError === 'string' ? apiError : apiError?.code) || failure.data?.code || ''
-      const title = feedbackErrors[code] || (failure.statusCode === 429 ? feedbackErrors.RATE_LIMITED : '提交失败，请重试')
-      wx.showToast({ title, icon: 'none' })
+      wx.showToast({ title: apiErrorMessage(error, '提交失败，请重试'), icon: 'none' })
     } finally {
       this.setData({ feedbackSubmitting: false })
     }

@@ -4,12 +4,14 @@ const vm = require('node:vm')
 const fs = require('node:fs')
 const ts = require('typescript')
 const source = ts.transpileModule(fs.readFileSync('apps/search-app/miniprogram/utils/daily-entry.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText
+const searchErrors = {}
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('apps/search-app/miniprogram/utils/api-error.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, { exports: searchErrors })
 function fixture() {
   let time = Date.parse('2026-10-28T04:00:00Z'), tick = 0, calls = 0, failure
   const storage = new Map()
   const response = () => ({ date: new Date(time + 28800000).toISOString().slice(0, 10), timeZone: 'Asia/Shanghai', serverTime: new Date(time).toISOString(), expiresAt: new Date(Math.floor((time + 28800000) / 86400000) * 86400000 + 57600000).toISOString(), entry: { id: 'one', expression: '唔该', available: true, senses: [] } })
   const exports = {}
-  vm.runInNewContext(source, { exports, require: name => name === './http' ? { default: async () => { calls++; if (failure) throw failure; return response() } } : { API: { baseUrl: 'https://example.test/api' } }, Date: class extends Date { static now() { return time } }, wx: { getAccountInfoSync: () => ({ miniProgram: { envVersion: 'release' } }), getPerformance: () => ({ now: () => tick }), getStorageSync: key => storage.get(key), setStorageSync: (key, value) => storage.set(key, value), removeStorageSync: key => storage.delete(key) } })
+  vm.runInNewContext(source, { exports, require: name => name === './api-error' ? searchErrors : name === './http' ? { default: async () => { calls++; if (failure) throw failure; return response() } } : { API: { baseUrl: 'https://example.test/api' } }, Date: class extends Date { static now() { return time } }, wx: { getAccountInfoSync: () => ({ miniProgram: { envVersion: 'release' } }), getPerformance: () => ({ now: () => tick }), getStorageSync: key => storage.get(key), setStorageSync: (key, value) => storage.set(key, value), removeStorageSync: key => storage.delete(key) } })
   return { api: exports, storage, calls: () => calls, advance(ms) { time += ms; tick += ms }, fail(value) { failure = value } }
 }
 test('same-day persisted cache and concurrent requests reuse one fetch', async () => {

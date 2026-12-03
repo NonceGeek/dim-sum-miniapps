@@ -1,3 +1,4 @@
+import { apiErrorMessage } from '../../utils/api-error'
 import { restoreLoginState } from '../../utils/auth'
 import { showCommonDialog } from '@dim-sum/common-dialog'
 import { VideoAnalytics } from '../../utils/media-analytics'
@@ -108,8 +109,8 @@ Page({
       this.setData({ suggestionTags: buildSuggestionTags(response.primary, []), selectedSuggestionId: response.primary ? String(response.primary.corpusId) : '' })
       const tags = await suggestions
       if (serial === searchSerial && tags) this.setData({ suggestionTags: buildSuggestionTags(response.primary, tags) })
-    } catch (_) {
-      if (serial === searchSerial) this.setData({ loading: false, error: '搜索暂时失败，请重试' })
+    } catch (error) {
+      if (serial === searchSerial) this.setData({ loading: false, error: apiErrorMessage(error, '搜索暂时失败，请重试') })
     }
   },
   onSuggestionScroll(event: WechatMiniprogram.CustomEvent<{ scrollLeft: number }>) {
@@ -136,8 +137,8 @@ Page({
       if (response.sectionStatus.primary === 'error') throw new Error('精准匹配加载失败')
       this.setData({ direct: response.primary ? [normalizeEntry(response.primary)] : [], primaryStatus: response.sectionStatus.primary })
       this.reportSections(['primary'], response.sectionStatus.semantic)
-    } catch (_) {
-      if (serial === searchSerial && selection === primarySerial) this.setData({ primaryError: '精准匹配暂时无法加载，点击标签重试' })
+    } catch (error) {
+      if (serial === searchSerial && selection === primarySerial) this.setData({ primaryError: apiErrorMessage(error, '精准匹配暂时无法加载，点击标签重试') })
     } finally {
       if (serial === searchSerial && selection === primarySerial) this.setData({ primaryLoading: false })
     }
@@ -192,7 +193,7 @@ Page({
       const key = part === 'similar' ? 'related' : 'recommended'
       this.setData({ ...(part === 'similar' ? { similarPageCursor: cursor } : {}), [key]: appendEntries(replace ? [] : this.data[key], response[part].map(normalizeEntry)), [`${part}Cursor`]: part === 'similar' ? response.cursors.similarNext : response.cursors.recommendedNext, semanticStatus: response.sectionStatus.semantic })
       this.reportSections([part], response.sectionStatus.semantic, { [part]: response[part].length })
-    } catch (_) { if (serial === searchSerial && filterVersion === filterSerial) this.setData({ [`${part}Error`]: '加载失败，点击重试' }) }
+    } catch (error) { if (serial === searchSerial && filterVersion === filterSerial) this.setData({ [`${part}Error`]: apiErrorMessage(error, '加载失败，点击重试') }) }
     finally { if (serial === searchSerial && filterVersion === filterSerial) this.setData({ [`${part}Loading`]: false }) }
   },
   reportSections(sections: string[], status: string, counts: Record<string, number> = {}) {

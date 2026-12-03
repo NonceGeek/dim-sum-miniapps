@@ -1,3 +1,4 @@
+import { apiErrorCode, apiErrorMessage } from './api-error'
 import request from "./http";
 import { API } from "../config/api";
 import type { Entry } from "./search-types";
@@ -218,10 +219,7 @@ async function load(): Promise<DailyResult> {
       responseHeaders?: Record<string, string>;
       data?: { error?: { code?: string } | string };
     };
-    const code =
-      typeof failure.data?.error === "string"
-        ? failure.data.error
-        : failure.data?.error?.code;
+    const code = apiErrorCode(error);
     if (failure.statusCode === 404 && code === "DAILY_ENTRY_UNAVAILABLE") {
       const headers = failure.responseHeaders || {};
       const dateHeader = Object.keys(headers).find(
@@ -245,7 +243,7 @@ async function load(): Promise<DailyResult> {
       response: cache?.response || null,
       offline: !!cache,
       unavailable: false,
-      error: "今日一句加载失败，请重试",
+      error: apiErrorMessage(error, "今日一句加载失败，请重试"),
     };
   }
 }

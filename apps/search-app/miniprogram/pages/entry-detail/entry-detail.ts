@@ -1,3 +1,4 @@
+import { apiErrorCode, apiErrorMessage } from '../../utils/api-error'
 import { VideoAnalytics } from '../../utils/media-analytics'
 import { PageAudio, videoHandlers } from '../../utils/page-media'
 import { track, trackPage, feedbackOutcome } from '../../utils/analytics'
@@ -24,6 +25,7 @@ Page({
   _incomingShare: '',
   _landingVisitId: '',
   onLoad(options: { id?: string; from?: string; sid?: string; query?: string; section?: string }) {
+    console.log('entry-detail onLoad', options)
     if (options.from === 'share' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(options.sid || '')) { this._incomingShare = options.sid!; this._landingVisitId = createRequestId() }
     if (options.query && ['primary', 'similar', 'recommended'].includes(options.section || '')) { this._searchQuery = options.query.trim().slice(0, 100); this._searchSection = options.section! }
     this.setData({ id: options.id || '' })
@@ -61,9 +63,9 @@ Page({
       const practiceAudio = entry.assets.audioUrl || detailContent.sections.find(section => section.audio)?.audio || ''
       this.setData({ entry, detailContent, practiceMeaning, practiceAudio, shareExample: entry.content.sections.flatMap(section => section.blocks).find(block => block.type === 'example' && block.examples.length)?.examples[0]?.text || '', loading: false }, () => this.measureBottomBar())
     } catch (error) {
-      const unavailable = (error as { statusCode?: number }).statusCode === 404
+      const unavailable = apiErrorCode(error) === 'ENTRY_UNAVAILABLE'
       if (unavailable) invalidateDailyEntry(this.data.id)
-      this.setData({ loading: false, unavailable, error: unavailable ? '该内容暂不可用' : '加载失败，请重试' }, () => this.measureBottomBar())
+      this.setData({ loading: false, unavailable, error: apiErrorMessage(error, unavailable ? '该内容暂不可用' : '加载失败，请重试') }, () => this.measureBottomBar())
     }
   },
   onShareTap() { this._shareId = createRequestId(); this.setData({ shareVisible: true, feedbackVisible: false }, () => { if (this.data.shareVisible && this.data.entry) track('share_card_open', { entryId: this.data.id, shareId: this._shareId, surface: 'miniprogram' }) }) },
@@ -106,7 +108,7 @@ Page({
       this._feedbackSignature = ''; this._feedbackId = ''
       wx.showToast({ title: '反馈已提交', icon: 'success' })
     } catch (error) {
-      wx.showToast({ title: (error as { statusCode?: number }).statusCode === 429 ? '提交频繁，请稍后再试' : error instanceof Error ? error.message : '提交失败，请重试', icon: 'none' })
+      wx.showToast({ title: apiErrorMessage(error, '提交失败，请重试'), icon: 'none' })
     } finally { this.setData({ feedbackSubmitting: false }) }
   },
   onFavoriteTap() {

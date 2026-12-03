@@ -1,6 +1,6 @@
 import { trackPage } from '../../utils/analytics'
 import { applyAppearance } from "../../utils/appearance";
-import { API } from '../../config/api'
+import { getAppVersion } from '../../utils/version'
 
 function getLoginErrorMessage(error: any, fallback: string): string {
   const candidates = [error?.message, error?.errMsg, error?.error?.message, error?.error, error];
@@ -27,7 +27,7 @@ Page({
     sendingCode: false,
     logining: false,
     agreedToTerms: false,
-    version: API.version,
+    version: getAppVersion(),
   },
 
   onLoad(options: { redirect?: string; returnToPrevious?: string }) {
