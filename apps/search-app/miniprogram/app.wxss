@@ -134,31 +134,26 @@ button::after {
 .ds-elevated-card {
   border-radius: var(--ds-radius-card, 24rpx);
 }
-.stitch-tabbar {
-  --td-tab-bar-bg-color: var(--ds-bg);
-  --td-tab-bar-border-color: var(--ds-border);
-  --td-tab-bar-color: var(--ds-text-variant);
-  --td-tab-bar-active-color: var(--ds-primary);
-  --td-tab-bar-active-bg: transparent;
-  --td-tab-bar-height: 80rpx;
-  padding: 0;
-  border-radius: 28rpx 28rpx 0 0;
-  box-shadow: 0 -8rpx 40rpx var(--ds-black-4);
-  overflow: hidden;
-}
-.stitch-tabbar .t-tab-bar-item {
-  margin: 12rpx 0 10rpx;
-  padding: 0 8rpx;
-}
-.stitch-tabbar .t-tab-bar-item--crowded {
-  padding: 0 4rpx;
-}
-.stitch-tabbar .t-tab-bar-item__content {
-  border-radius: 18rpx;
-}
-.stitch-tabbar .t-tab-bar-item__text--small {
+/* 查粤语 / 我的 labels (icon + text); the 粤AI orb label has its own size. */
+.t-tab-bar-item__text--small {
   font-size: 24rpx;
   line-height: 30rpx;
+}
+.assistant-tab {
+  overflow: visible;
+  z-index: 2;
+}
+.assistant-tab .t-tab-bar-item__content--tag,
+.assistant-tab .t-tab-bar-item__content--tag.t-tab-bar-item__content--checked {
+  position: relative;
+  box-sizing: border-box;
+  width: 112rpx;
+  height: 112rpx;
+  margin: 0 auto;
+  transform: translateY(-32rpx);
+  border-radius: 50%;
+  color: var(--ds-text);
+  background: transparent;
 }
 /* Homepage, search results, and login accents. */
 page {

@@ -11,10 +11,14 @@
     "check": "node scripts/check-workspaces.mjs",
     "link:workspaces": "node scripts/link-workspaces.mjs",
     "postinstall": "npm run link:workspaces",
-    "test": "node --test packages/*/test/*.test.cjs"
+    "test": "node --test packages/*/test/*.test.cjs apps/*/test/*.test.cjs",
+    "test:search": "node --test apps/search-app/test/*.test.cjs"
   },
   "engines": {
     "node": ">=20",
     "npm": ">=10"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
   }
 }

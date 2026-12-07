@@ -1,4 +1,6 @@
-<view class="detail-page ds-page detail-theme-{{appearanceTheme}}" style="{{appearanceStyle}};padding-bottom:{{detailBottomSpace}}px;">
+<view class="detail-page ds-page detail-theme-{{appearanceTheme}}" style="{{appearanceStyle}}">
+  <scroll-view class="detail-scroll" scroll-y bindscroll="onDetailScroll">
+  <view class="detail-scroll-content" style="padding-bottom:{{detailBottomSpace}}px;">
   <view wx:if="{{loading}}" class="detail-state">正在加载表达…</view>
   <view wx:elif="{{error}}" class="detail-state"><text>{{error}}</text><button class="detail-retry" bindtap="{{unavailable ? 'onReturn' : 'loadEntry'}}">{{unavailable ? '返回搜索' : '重新加载'}}</button></view>
   <block wx:elif="{{entry}}">
@@ -39,8 +41,10 @@
       </view>
     </view>
   </block>
+  </view>
+  </scroll-view>
   <view class="detail-bottom-bar">
-      <view wx:if="{{entry && !loading && !error}}" class="detail-actions__row"><button wx:if="{{false}}" class="detail-secondary-action {{favorited ? 'detail-secondary-action--active' : ''}}" hover-class="action--pressed" bindtap="onFavoriteTap"><t-icon name="{{favorited ? 'star-filled' : 'star'}}" size="30rpx" /><text>{{favorited ? '已收藏' : '收藏'}}</text></button><button class="detail-secondary-action" hover-class="action--pressed" bindtap="onShareTap"><t-icon name="share" size="30rpx" /><text>分享</text></button></view>
+      <view wx:if="{{entry && !loading && !error}}" class="detail-actions__row"><button wx:if="{{false}}" class="detail-secondary-action {{favorited ? 'detail-secondary-action--active' : ''}}" hover-class="action--pressed" bindtap="onFavoriteTap"><t-icon name="{{favorited ? 'star-filled' : 'star'}}" size="30rpx" /><text>{{favorited ? '已收藏' : '收藏'}}</text></button><button class="detail-secondary-action" hover-class="action--pressed" bindtap="onShareTap"><t-icon name="share" size="30rpx" /><text>分享</text></button><button class="detail-secondary-action detail-assistant-action" hover-class="action--pressed" bindtap="onAssistantTap"><t-icon name="ai-search" size="30rpx" /><text>问问粤AI</text></button></view>
     <app-tab-bar appearance-style="{{appearanceStyle}}" fixed="{{false}}" navigate-on-active="{{true}}" />
   </view>
   <view wx:if="{{shareVisible}}" class="share-mask" catchtap="onShareClose" catchtouchmove="onSheetContentTap">

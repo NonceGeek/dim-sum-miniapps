@@ -19,7 +19,7 @@ Page({
   onShow() { restoreLoginState(); trackPage(this);
     applyAppearance(this)
     this.syncAuthState()
-    const bar = this.getTabBar(); if (bar) bar.setData({ value: '/pages/profile/profile', hidden: Boolean(this.data.activePopup) })
+    const bar = this.getTabBar(); if (bar) bar.setData({ value: '/pages/profile/profile', hidden: Boolean(this.data.activePopup || this.data.themeSheetVisible) })
     try {
       const history = wx.getStorageSync('cantonese-search-history')
       this.setData({ historyCount: Array.isArray(history) ? history.length : 0 })
@@ -50,6 +50,7 @@ Page({
   async onMenuTap(event: WechatMiniprogram.BaseEvent<WechatMiniprogram.IAnyObject, { key: string }>) {
     const key = event.currentTarget.dataset.key
     if (key === 'appearance') {
+      const bar = this.getTabBar(); if (bar) bar.setData({ hidden: true })
       let mode = 'system'
       try { mode = wx.getStorageSync('cantonese-appearance') || 'system' } catch (_) {}
       const dark = getApp<IAppOption>().globalData.theme === 'dark'
@@ -62,14 +63,17 @@ Page({
     if (key === 'about' || key === 'feedback') { this.setData({ activePopup: key }); const bar = this.getTabBar(); if (bar) bar.setData({ hidden: true }); return }
     if (key === 'history') wx.navigateTo({ url: '/pages/search-history/search-history', fail: () => wx.showToast({ title: '页面打开失败', icon: 'none' }) })
   },
-  onThemeSheetClose() { this.setData({ themeSheetVisible: false }) },
+  onThemeSheetClose() {
+    this.setData({ themeSheetVisible: false })
+    const bar = this.getTabBar(); if (bar) bar.setData({ hidden: Boolean(this.data.activePopup) })
+  },
   onThemeSelect(event: WechatMiniprogram.CustomEvent<{ selected: { value: string } }>) {
     const mode = event.detail.selected.value
     if (!['system', 'light', 'dark'].includes(mode)) return
     try {
       wx.setStorageSync('cantonese-appearance', mode)
       applyAppearance(this)
-      this.setData({ themeSheetVisible: false })
+      this.onThemeSheetClose()
     } catch (_) { wx.showToast({ title: '保存失败，请重试', icon: 'none' }) }
   },
   closePopup() { if (this.data.feedbackSubmitting) return; this.setData({ activePopup: '' }); const bar = this.getTabBar(); if (bar) bar.setData({ hidden: false }) },

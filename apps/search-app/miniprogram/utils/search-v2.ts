@@ -1,6 +1,7 @@
 import type { AudioTarget } from './media-analytics'
 import request from './http'
 import type { Entry } from './search-types'
+import { allEntryJyutping } from './entry-jyutping'
 
 type Example = { text: string; translation: string | null; jyutping: string | null; audioUrl: string | null }
 export type ContentBlock = { type: string; text: string | null; url: string | null; examples: Example[] }
@@ -44,7 +45,7 @@ export function normalizeEntry(row: V2Entry): DisplayEntry {
     sceneTags: Array.from(new Set([...row.tags.precise, ...row.tags.related, ...row.tags.recommended].map(tag => tag.name))).filter(name => name !== secondary),
     updatedDate: updatedDate ? `${updatedDate[1]}年${Number(updatedDate[2])}月${Number(updatedDate[3])}日` : '',
     meaning: row.meaning, jyutping: row.jyutping,
-    allJyutping: Array.from(new Set([row.jyutping, ...row.content.sections.map(section => section.jyutping)].flatMap(value => (value || '').split('/')).map(value => value.trim()).filter(Boolean))).join(' / '),
+    allJyutping: allEntryJyutping(row),
     primaryTags, secondaryTags, audioUrl: row.assets.audioUrl || '', assets: row.assets, content: row.content,
   }
 }

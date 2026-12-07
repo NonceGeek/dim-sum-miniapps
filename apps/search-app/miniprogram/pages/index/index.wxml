@@ -17,7 +17,7 @@
           <view class="daily-main"><view><text class="daily-word">{{daily.expression}}</text><text wx:if="{{daily.phonetic}}" class="daily-phonetic">{{daily.phonetic}}</text></view><button wx:if="{{daily.audio}}" class="audio-button" aria-label="{{dailyPlaying ? '停止播放' : '播放今日一句'}}" catchtap="onDailyAudioTap"><t-icon name="{{dailyPlaying ? 'stop' : 'sound'}}" size="48rpx" /></button></view>
           <view wx:if="{{daily.meaning}}" class="daily-meaning"><view class="meaning-dot"></view><text>{{daily.meaning}}</text></view>
           <view wx:if="{{daily.note}}" class="daily-footer"><text class="daily-note">{{daily.note}}</text></view>
-          <button class="daily-usage" catchtap="onDailyTap"><text>看看怎么用</text><t-icon name="arrow-right" size="28rpx" /></button>
+          <button class="daily-usage" catchtap="onDailyAssistant"><text>看看怎么用</text><t-icon name="arrow-right" size="28rpx" /></button>
         </block>
         <text wx:if="{{dailyUnavailable}}" class="daily-note">今日内容已下架，请明日再来</text>
         <button wx:if="{{dailyError}}" class="daily-retry" catchtap="loadDaily">{{dailyError}} · 重试</button>

@@ -1,3 +1,4 @@
+import { openAssistant } from '../../utils/assistant'
 import { observeAudioLoading } from '../../utils/page-media'
 import { restoreLoginState } from '../../utils/auth'
 import { showCommonDialog } from '@dim-sum/common-dialog'
@@ -282,6 +283,10 @@ Page({
         if (this.data.daily?.id === id) this.loadDaily();
       }
     }
+  },
+  onDailyAssistant() {
+    const daily = this.data.daily
+    if (daily) openAssistant(this, { source: 'daily_entry', entryId: daily.id }, `「${daily.expression}」怎么用？`)
   },
   onDailyTap() {
     if (this.data.daily)

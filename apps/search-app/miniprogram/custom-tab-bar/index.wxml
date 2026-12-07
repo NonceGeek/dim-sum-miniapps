@@ -1,7 +1,6 @@
 <t-tab-bar
   wx:if="{{!hidden}}"
-  style="{{appearanceStyle}};--td-tab-bar-bg-color:var(--ds-bg);--td-tab-bar-color:var(--ds-text-variant);--td-tab-bar-active-color:var(--ds-primary);--td-tab-bar-active-bg:transparent;"
-  t-class="stitch-tabbar"
+  style="{{appearanceStyle}};--td-tab-bar-bg-color:var(--ds-surface);--td-tab-bar-border-color:var(--ds-border);--td-tab-bar-color:var(--ds-text);--td-tab-bar-active-color:{{value === '/pages/assistant/assistant' ? '#000000' : 'var(--ds-primary)'}};--td-tab-bar-active-bg:transparent;"
   value="{{value}}"
   theme="tag"
   fixed="{{fixed}}"
@@ -12,9 +11,15 @@
   <t-tab-bar-item
     wx:for="{{tabs}}"
     wx:key="value"
+    t-class="{{item.value === '/pages/assistant/assistant' ? 'assistant-tab' : ''}}"
     value="{{item.value}}"
-    icon="{{item.icon}}"
+    icon="{{item.value === '/pages/assistant/assistant' ? '' : item.icon}}"
   >
-    {{item.label}}
+    <view wx:if="{{item.value === '/pages/assistant/assistant'}}" class="assistant-orb {{value === item.value ? 'assistant-orb--selected' : ''}}">
+      <view class="assistant-orb__surface"><text class="assistant-orb__label">{{item.label}}</text></view>
+      <view wx:if="{{orbSprite && value !== item.value}}" class="assistant-orb__ring" aria-hidden="{{true}}"><view class="assistant-orb__ring-rows"><image class="assistant-orb__ring-sheet" src="{{orbSprite}}" /></view></view>
+    </view>
+    <block wx:else>{{item.label}}</block>
   </t-tab-bar-item>
 </t-tab-bar>
+<canvas wx:if="{{orbBuilder}}" type="2d" class="assistant-orb__builder" style="{{orbBuilder}}" aria-hidden="{{true}}" />

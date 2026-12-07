@@ -1,0 +1,3 @@
+<import src="../assistant/assistant.wxml" />
+<include src="../assistant/assistant.wxml" />
+<app-tab-bar appearance-style="{{appearanceStyle}}" current="/pages/assistant/assistant" />

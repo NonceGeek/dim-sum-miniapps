@@ -1,4 +1,5 @@
 import { apiErrorCode, apiErrorMessage } from '../../utils/api-error'
+import { openAssistant } from '../../utils/assistant'
 import { VideoAnalytics } from '../../utils/media-analytics'
 import { PageAudio, videoHandlers } from '../../utils/page-media'
 import { track, trackPage, feedbackOutcome } from '../../utils/analytics'
@@ -11,6 +12,7 @@ import { buildDetailContent } from '../../utils/detail-content'
 import { openModelViewer } from '../../utils/model-viewer'
 import { applyAppearance } from '../../utils/appearance'
 import { findAudioTarget, fetchEntry, type DisplayEntry } from '../../utils/search-v2'
+import { parseMpCode, resolveMpCode, mpCodeEnvironment, type MpCodeTarget } from '../../utils/mp-code'
 
 Page({
   data: { shareVisible: false, feedbackVisible: false, shareExample: '', feedbackTypes: ['内容有误', '发音问题', '功能建议', '其他问题'], feedbackType: 0, feedbackText: '', feedbackSubmitting: false, detailBottomSpace: 180, showLearning: false, favorited: false, learnExpanded: false, meaningRevealed: false, practiceCompleted: false, practiceMeaning: '', practiceAudio: '', modelScrollOffset: 0, modelViewportTop: 0, modelViewportBottom: 0, id: '', detailContent: null as ReturnType<typeof buildDetailContent> | null, entry: null as DisplayEntry | null, loading: true, error: '', unavailable: false, playingUrl: '' },
@@ -24,12 +26,34 @@ Page({
   _shareId: '',
   _incomingShare: '',
   _landingVisitId: '',
-  onLoad(options: { id?: string; from?: string; sid?: string; query?: string; section?: string }) {
-    console.log('entry-detail onLoad', options)
+  _mpCodeStarted: false,
+  _mpCodeOpen: null as (MpCodeTarget & { code: string; wxScene: number; envVersion?: string }) | null,
+  onLoad(options: { id?: string; from?: string; sid?: string; query?: string; section?: string; scene?: string }) {
+    const code = parseMpCode(options.scene)
+    if (code) { this.loadMpCode(code); return }
     if (options.from === 'share' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(options.sid || '')) { this._incomingShare = options.sid!; this._landingVisitId = createRequestId() }
-    if (options.query && ['primary', 'similar', 'recommended'].includes(options.section || '')) { this._searchQuery = options.query.trim().slice(0, 100); this._searchSection = options.section! }
+    if (options.query && ['primary', 'similar', 'recommended'].includes(options.section || '')) {
+      let query = options.query
+      try { query = decodeURIComponent(query) } catch (_) { /* Preserve literal percent signs in a keyword. */ }
+      this._searchQuery = query.trim().slice(0, 100)
+      this._searchSection = options.section!
+    }
     this.setData({ id: options.id || '' })
     this.loadEntry()
+  },
+  async loadMpCode(code: string) {
+    if (this._mpCodeStarted) return
+    this._mpCodeStarted = true
+    const environment = mpCodeEnvironment()
+    try {
+      const target = await resolveMpCode(code)
+      this._mpCodeOpen = { ...target, code, ...environment }
+      this.setData({ id: target.params.entryId })
+      await this.loadEntry()
+    } catch (error) {
+      if ((error as { code?: string }).code !== 'NOT_FOUND') wx.showToast({ title: '暂时无法打开，请稍后重试', icon: 'none' })
+      wx.switchTab({ url: '/pages/index/index' })
+    }
   },
   onReady() { this.measureBottomBar() },
   onResize() { this.measureBottomBar() },
@@ -41,6 +65,7 @@ Page({
     }).exec()
   },
   onPageScroll(event: WechatMiniprogram.Page.IPageScrollOption) { this.setData({ modelScrollOffset: event.scrollTop }) },
+  onDetailScroll(event: WechatMiniprogram.CustomEvent<{ scrollTop: number }>) { this.setData({ modelScrollOffset: event.detail.scrollTop }) },
   onShow() { this._mediaVisible = true; trackPage(this);
     applyAppearance(this)
     wx.nextTick(() => this.measureBottomBar())
@@ -62,11 +87,20 @@ Page({
       const practiceMeaning = entry.meaning || entry.content.sections.flatMap(section => section.blocks).find(block => block.type === 'definition' && block.text)?.text || ''
       const practiceAudio = entry.assets.audioUrl || detailContent.sections.find(section => section.audio)?.audio || ''
       this.setData({ entry, detailContent, practiceMeaning, practiceAudio, shareExample: entry.content.sections.flatMap(section => section.blocks).find(block => block.type === 'example' && block.examples.length)?.examples[0]?.text || '', loading: false }, () => this.measureBottomBar())
+      if (this._mpCodeOpen) {
+        const { target, params, shareId, code, wxScene, envVersion } = this._mpCodeOpen
+        this._mpCodeOpen = null
+        track('mp_code_open', { target, entryId: params.entryId, ...(shareId ? { shareId } : {}), code, wxScene, ...(envVersion ? { envVersion } : {}) })
+      }
     } catch (error) {
       const unavailable = apiErrorCode(error) === 'ENTRY_UNAVAILABLE'
       if (unavailable) invalidateDailyEntry(this.data.id)
       this.setData({ loading: false, unavailable, error: apiErrorMessage(error, unavailable ? '该内容暂不可用' : '加载失败，请重试') }, () => this.measureBottomBar())
     }
+  },
+  onAssistantTap() {
+    const query = (this._searchQuery || this.data.entry?.expression || '').trim()
+    if (query) openAssistant(this, { source: 'search_result', query }, `「${query}」是什么意思，怎么用？`)
   },
   onShareTap() { this._shareId = createRequestId(); this.setData({ shareVisible: true, feedbackVisible: false }, () => { if (this.data.shareVisible && this.data.entry) track('share_card_open', { entryId: this.data.id, shareId: this._shareId, surface: 'miniprogram' }) }) },
   onShareClose() { if (!this.data.feedbackSubmitting) this.setData({ shareVisible: false }) },

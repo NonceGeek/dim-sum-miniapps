@@ -6,7 +6,7 @@ const ts = require('typescript')
 function evaluate(file, dependencies, globals = {}) {
   const exports = {}
   const code = ts.transpileModule(fs.readFileSync(`apps/search-app/miniprogram/${file}`, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText
-  vm.runInNewContext(code, { exports, require: name => dependencies[name] || {}, console, ...globals })
+  vm.runInNewContext(code, { exports, require: name => dependencies[name] || (name === './entry-jyutping' ? evaluate('utils/entry-jyutping.ts', {}) : name.endsWith('/api-error') ? evaluate('utils/api-error.ts', {}) : {}), console, ...globals })
   return exports
 }
 function entry(id, name = id) {

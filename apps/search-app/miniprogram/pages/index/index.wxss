@@ -26,4 +26,4 @@
 
 .search-clear { flex: none; display: flex; align-items: center; justify-content: center; width: 32rpx; height: 64rpx; }
 
-.page .search-submit { font-size: 26rpx; }
+.page .search-submit { font-size:26rpx; }

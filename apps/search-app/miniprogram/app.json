@@ -1,6 +1,8 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/assistant/assistant",
+    "pages/assistant-chat/assistant-chat",
     "pages/profile/profile",
     "pages/search-result/search-result",
     "pages/login/login",
@@ -26,6 +28,10 @@
       {
         "pagePath": "pages/index/index",
         "text": "查粤语"
+      },
+      {
+        "pagePath": "pages/assistant/assistant",
+        "text": "粤AI"
       },
       {
         "pagePath": "pages/profile/profile",

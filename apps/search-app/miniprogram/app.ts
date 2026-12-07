@@ -1,6 +1,6 @@
 import { analyticsShow, analyticsHide } from './utils/analytics'
 import { applyAppearance } from './utils/appearance'
-import { auth } from './utils/auth'
+import { auth, restoreLoginState } from './utils/auth'
 App<IAppOption>({
   globalData: {
     userInfo: undefined,
@@ -26,7 +26,7 @@ App<IAppOption>({
     analyticsShow(options)
   },
   onHide() { analyticsHide() },
-  restoreGlobalData() { auth.restoreSession() },
+  restoreGlobalData() { restoreLoginState(this.globalData) },
   doLogin() { return auth.login() },
   doPhoneLogin(phone: string, code: string) { return auth.loginWithPhone(phone, code) },
   doSendSms(phone: string) { return auth.sendSms(phone) },

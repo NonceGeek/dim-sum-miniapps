@@ -2,14 +2,20 @@ import { createAuthClient, isAuthRequired } from '@dim-sum/auth'
 import { showCommonDialog } from '@dim-sum/common-dialog'
 import { API } from '../config/api'
 
+let startupState: IAppOption['globalData'] = { accessToken: '', refreshToken: '', userInfo: undefined, themeMode: 'auto', theme: 'light' }
+function loginState() {
+  return getApp<IAppOption>()?.globalData || startupState
+}
 export const auth = createAuthClient({
   baseUrl: API.authBaseUrl,
   miniprogramApp: API.miniprogramApp,
-  getState: () => getApp<IAppOption>().globalData,
+  getState: loginState,
 })
 // 开发者工具热重载可能重置 globalData，却保留本地凭证。
-export function restoreLoginState() {
-  const state = getApp<IAppOption>().globalData
+export function restoreLoginState(appState?: IAppOption['globalData']) {
+  // App lifecycle callbacks have `this.globalData` before getApp() is registered.
+  if (appState) startupState = appState
+  const state = loginState()
   if (!state.accessToken && !state.refreshToken) auth.restoreSession()
 }
 
