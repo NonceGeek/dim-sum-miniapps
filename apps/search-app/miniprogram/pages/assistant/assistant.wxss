@@ -11,9 +11,9 @@
 .starter{width:auto;max-width:100%;box-sizing:border-box;flex:none;margin:0;padding:20rpx 26rpx;border:0;border-radius:24rpx;color:var(--ds-text-variant);font-size:28rpx;line-height:1.5;background:var(--ds-surface-low);text-align:left}
 .starter::after,.send::after{border:0}
 .message{margin:20rpx 0 36rpx;line-height:1.8;overflow-wrap:break-word;color:var(--ds-text)}
-.message--assistant{position:relative;padding:8rpx 4rpx 8rpx 62rpx;background:transparent}
-.assistant-avatar{position:absolute;left:0;top:24rpx;width:44rpx;height:44rpx;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--ds-surface-low)}
-.assistant-sparkle{font-size:42rpx;line-height:1;font-weight:600;background:linear-gradient(135deg,#6485ff,#b447f5 40%,#ef4ca9 72%,#ff8956);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.message--assistant{position:relative;padding:8rpx 4rpx 8rpx 72rpx;background:transparent}
+.assistant-avatar{position:absolute;left:0;top:18rpx;width:56rpx;height:56rpx;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--ds-surface-low)}
+.assistant-sparkle{display:block;width:36rpx;height:36rpx}
 .assistant-avatar--running .assistant-sparkle{display:block;transform-origin:center;animation:assistant-star-turn 2.4s ease-in-out infinite}
 @keyframes assistant-star-turn{0%,100%{transform:rotate(0deg) scale(1)}33%{transform:rotate(20deg) scale(1.12)}67%{transform:rotate(-12deg) scale(.96)}}
 .message--user{width:fit-content;max-width:82%;box-sizing:border-box;margin-left:auto;padding:18rpx 28rpx;background:var(--ds-surface-low);border-radius:32rpx}
@@ -22,7 +22,7 @@
 .message--action{background:transparent;border:1rpx dashed var(--ds-border);border-radius:28rpx;color:var(--ds-text-secondary);padding:16rpx 22rpx;font-size:28rpx}
 .message--action{max-width:94%}
 .message--action .user-content{display:block;line-height:1.8;overflow-wrap:anywhere}
-.action-cursor{display:inline-block;width:30rpx;height:30rpx;margin-right:10rpx;vertical-align:-5rpx;opacity:.85}
+.action-cursor{display:inline-block;width:38rpx;height:38rpx;margin-right:10rpx;vertical-align:-9rpx;opacity:.85}
 .block{margin:16rpx 0}
 .word{padding:28rpx;background:var(--ds-surface);border-radius:28rpx;margin:20rpx 0 32rpx}
 .word-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20rpx}

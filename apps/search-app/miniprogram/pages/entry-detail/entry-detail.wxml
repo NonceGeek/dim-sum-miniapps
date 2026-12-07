@@ -31,7 +31,7 @@
     <view wx:if="{{entry.updatedDate}}" class="detail-attribution"><text class="detail-attribution-label">最近更新</text><text class="detail-attribution-name">{{entry.updatedDate}}</text></view>
     <view wx:if="{{entry.source.licenses.length}}" class="detail-licenses"><text wx:for="{{entry.source.licenses}}" wx:key="*this">{{item}}</text></view>
     <view wx:if="{{showLearning}}" class="detail-actions">
-      <button wx:if="{{showLearning}}" class="learn-action" hover-class="action--pressed" bindtap="onLearnTap"><view class="learn-action__label"><t-icon name="star" size="30rpx" /><text>{{practiceCompleted ? '再练一次' : '学会这句'}}</text></view><t-icon name="{{learnExpanded ? 'chevron-up' : 'arrow-up'}}" size="30rpx" /></button>
+      <button wx:if="{{showLearning}}" class="learn-action" hover-class="action--pressed" bindtap="onLearnTap"><view class="learn-action__label"><t-icon name="star" size="32rpx" /><text>{{practiceCompleted ? '再练一次' : '学会这句'}}</text></view><t-icon name="{{learnExpanded ? 'chevron-up' : 'arrow-up'}}" size="32rpx" /></button>
       <view wx:if="{{showLearning && learnExpanded}}" class="practice-panel">
         <text class="practice-title">{{entry.expression}}</text>
         <text class="practice-instruction">{{practiceAudio ? '先听一遍，再跟读这句表达。' : '先读一遍，再尝试用自己的话复述。'}}</text>
@@ -44,7 +44,7 @@
   </view>
   </scroll-view>
   <view class="detail-bottom-bar">
-      <view wx:if="{{entry && !loading && !error}}" class="detail-actions__row"><button wx:if="{{false}}" class="detail-secondary-action {{favorited ? 'detail-secondary-action--active' : ''}}" hover-class="action--pressed" bindtap="onFavoriteTap"><t-icon name="{{favorited ? 'star-filled' : 'star'}}" size="30rpx" /><text>{{favorited ? '已收藏' : '收藏'}}</text></button><button class="detail-secondary-action" hover-class="action--pressed" bindtap="onShareTap"><t-icon name="share" size="30rpx" /><text>分享</text></button><button class="detail-secondary-action detail-assistant-action" hover-class="action--pressed" bindtap="onAssistantTap"><t-icon name="ai-search" size="30rpx" /><text>问问粤AI</text></button></view>
+      <view wx:if="{{entry && !loading && !error}}" class="detail-actions__row"><button wx:if="{{false}}" class="detail-secondary-action {{favorited ? 'detail-secondary-action--active' : ''}}" hover-class="action--pressed" bindtap="onFavoriteTap"><t-icon name="{{favorited ? 'star-filled' : 'star'}}" size="32rpx" /><text>{{favorited ? '已收藏' : '收藏'}}</text></button><button class="detail-secondary-action" hover-class="action--pressed" bindtap="onShareTap"><t-icon name="share" size="32rpx" /><text>分享</text></button><button class="detail-secondary-action detail-assistant-action" hover-class="action--pressed" bindtap="onAssistantTap"><t-icon name="ai-search" size="32rpx" /><text>问问粤AI</text></button></view>
     <app-tab-bar appearance-style="{{appearanceStyle}}" fixed="{{false}}" navigate-on-active="{{true}}" />
   </view>
   <view wx:if="{{shareVisible}}" class="share-mask" catchtap="onShareClose" catchtouchmove="onSheetContentTap">

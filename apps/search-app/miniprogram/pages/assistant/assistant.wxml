@@ -7,22 +7,22 @@
 </template>
 <template name="example">
   <view class="example-row" data-id="{{entry.entryId}}" bindtap="onEntry" hover-class="example-row--pressed">
-    <button wx:if="{{entry.assets.audioUrl}}" class="audio audio--example" aria-label="{{playingUrl === entry.assets.audioUrl ? '停止播放' : '播放例句'}}" data-url="{{entry.assets.audioUrl}}" catchtap="onAudio"><t-icon name="{{playingUrl === entry.assets.audioUrl ? 'pause' : 'sound'}}" size="30rpx" /></button>
+    <button wx:if="{{entry.assets.audioUrl}}" class="audio audio--example" aria-label="{{playingUrl === entry.assets.audioUrl ? '停止播放' : '播放例句'}}" data-url="{{entry.assets.audioUrl}}" catchtap="onAudio"><t-icon name="{{playingUrl === entry.assets.audioUrl ? 'pause' : 'sound'}}" size="32rpx" /></button>
     <view class="example-content"><text class="example-name">{{entry.entryName}}</text><text wx:if="{{entry.allJyutping || entry.jyutping}}" class="reading">{{entry.allJyutping || entry.jyutping}}</text><text wx:if="{{entry.meaning}}" class="meaning">{{entry.meaning}}</text></view>
-    <view class="example-link" aria-label="查看词条"><t-icon name="arrow-right-up" size="30rpx" /></view>
+    <view class="example-link" aria-label="查看词条"><t-icon name="arrow-right-up" size="32rpx" /></view>
   </view>
 </template>
 <view class="assistant ds-page {{appearanceTheme === 'dark' ? 'assistant--dark' : ''}}" style="{{appearanceStyle}}">
-  <view class="heading"><view class="heading-actions"><view class="history-trigger" aria-role="button" aria-label="打开历史对话" bindtap="onOpenHistory"><t-icon name="menu-fold" size="42rpx" /></view></view></view>
+  <view class="heading"><view class="heading-actions"><view class="history-trigger" aria-role="button" aria-label="打开历史对话" bindtap="onOpenHistory"><t-icon name="menu-fold" size="44rpx" /></view></view></view>
   <scroll-view class="messages" scroll-y scroll-into-view="{{bottom}}" scroll-with-animation>
-    <view wx:if="{{!messages.length}}" class="welcome"><view class="welcome-title"><text class="assistant-sparkle welcome-sparkle" aria-hidden="{{true}}">✧</text><text class="title">想学点咩粤语？</text></view><view class="welcome-prompts"><button wx:for="{{examples}}" wx:for-item="example" wx:key="*this" class="starter" data-text="{{example}}" bindtap="onSuggestion">{{example}}</button></view></view>
+    <view wx:if="{{!messages.length}}" class="welcome"><view class="welcome-title"><image class="assistant-sparkle welcome-sparkle" src="/assets/sparkle.svg" aria-hidden="{{true}}" /><text class="title">想学点咩粤语？</text></view><view class="welcome-prompts"><button wx:for="{{examples}}" wx:for-item="example" wx:key="*this" class="starter" data-text="{{example}}" bindtap="onSuggestion">{{example}}</button></view></view>
     <view wx:for="{{messages}}" wx:key="id" id="message-{{item.id}}" class="message message--{{item.role}} {{item.action ? 'message--action' : ''}}">
       <view wx:if="{{item.role === 'user'}}" class="user-content"><image wx:if="{{item.action}}" class="action-cursor" src="/assets/mouse-pointer-click.svg" aria-hidden="{{true}}" /><text class="user-text">{{item.text}}</text></view>
       <block wx:else>
-        <view class="assistant-avatar {{item.status ? 'assistant-avatar--running' : ''}}" aria-hidden="{{true}}"><text class="assistant-sparkle">✧</text></view>
+        <view class="assistant-avatar {{item.status ? 'assistant-avatar--running' : ''}}" aria-hidden="{{true}}"><image class="assistant-sparkle" src="/assets/sparkle.svg" /></view>
         <view wx:if="{{!item.fromHistory && (item.status || item.activities.length)}}" class="assistant-progress">
-          <view class="progress-heading" aria-role="button" aria-expanded="{{!!item.progressOpen}}" data-id="{{item.id}}" bindtap="onToggleProgress"><t-icon name="{{item.status ? 'loading' : 'check-circle'}}" size="28rpx" /><text class="progress-summary {{item.status ? 'progress-summary--running' : ''}}">{{item.status || '查阅了 ' + item.activities.length + ' 项资料'}}</text><text wx:if="{{item.status}}" class="progress-time">{{item.progressTime}} 秒</text><t-icon name="{{item.progressOpen ? 'chevron-up' : 'chevron-down'}}" size="26rpx" /></view>
-          <view wx:if="{{item.progressOpen}}" class="progress-details"><view wx:if="{{item.status && !item.activities.length}}" class="progress-step"><t-icon name="ai-search" size="26rpx" /><text class="progress-step-label progress-step-label--running">等待服务端响应…</text><text class="progress-time">{{item.progressTime}} 秒</text></view><view wx:for="{{item.activities}}" wx:for-item="activity" wx:key="id" class="progress-step"><t-icon name="ai-search" size="26rpx" /><text class="progress-step-label {{activity.state === 'running' ? 'progress-step-label--running' : ''}}">{{activity.state === 'running' ? '正在' : activity.state === 'interrupted' ? '已中断：' : ''}}{{activity.label}}{{activity.query ? '「' + activity.query + '」' : ''}}</text><text class="progress-time">{{activity.elapsed}} 秒</text></view></view>
+          <view class="progress-heading" aria-role="button" aria-expanded="{{!!item.progressOpen}}" data-id="{{item.id}}" bindtap="onToggleProgress"><t-icon name="{{item.status ? 'loading' : 'check-circle'}}" size="28rpx" /><text class="progress-summary {{item.status ? 'progress-summary--running' : ''}}">{{item.status || '查阅了 ' + item.activities.length + ' 项资料'}}</text><text wx:if="{{item.status}}" class="progress-time">{{item.progressTime}} 秒</text><t-icon name="{{item.progressOpen ? 'chevron-up' : 'chevron-down'}}" size="28rpx" /></view>
+          <view wx:if="{{item.progressOpen}}" class="progress-details"><view wx:if="{{item.status && !item.activities.length}}" class="progress-step"><t-icon name="ai-search" size="28rpx" /><text class="progress-step-label progress-step-label--running">等待服务端响应…</text><text class="progress-time">{{item.progressTime}} 秒</text></view><view wx:for="{{item.activities}}" wx:for-item="activity" wx:key="id" class="progress-step"><t-icon name="ai-search" size="28rpx" /><text class="progress-step-label {{activity.state === 'running' ? 'progress-step-label--running' : ''}}">{{activity.state === 'running' ? '正在' : activity.state === 'interrupted' ? '已中断：' : ''}}{{activity.label}}{{activity.query ? '「' + activity.query + '」' : ''}}</text><text class="progress-time">{{activity.elapsed}} 秒</text></view></view>
         </view>
         <view wx:for="{{item.blocks}}" wx:for-item="block" wx:for-index="blockIndex" wx:key="index" class="block">
           <template wx:if="{{block.type === 'word_card' && block.entry}}" is="entry" data="{{entry:block.entry, playingUrl}}" />
@@ -74,8 +74,8 @@
   </view>
   <t-drawer visible="{{historyVisible}}" placement="left" bind:close="onCloseHistory" style="{{appearanceStyle}};--td-drawer-width:560rpx;--td-drawer-bg-color:var(--ds-bg);--td-drawer-sidebar-height:0;--td-drawer-footer-padding-bottom:0;">
     <view class="history-panel">
-      <view class="history-heading"><text>历史对话</text><view class="history-close" aria-role="button" aria-label="关闭历史对话" bindtap="onCloseHistory"><t-icon name="menu-fold" size="42rpx" /></view></view>
-      <view class="history-new {{busy || historyOpening || historyDeleting ? 'history-action--disabled' : ''}}" aria-role="button" aria-disabled="{{busy || !!historyOpening || !!historyDeleting}}" bindtap="onNew"><t-icon name="edit" size="34rpx" /><text>新对话</text></view>
+      <view class="history-heading"><text>历史对话</text><view class="history-close" aria-role="button" aria-label="关闭历史对话" bindtap="onCloseHistory"><t-icon name="menu-fold" size="44rpx" /></view></view>
+      <view class="history-new {{busy || historyOpening || historyDeleting ? 'history-action--disabled' : ''}}" aria-role="button" aria-disabled="{{busy || !!historyOpening || !!historyDeleting}}" bindtap="onNew"><t-icon name="edit" size="36rpx" /><text>新对话</text></view>
       <scroll-view class="history-list" scroll-y>
         <text wx:if="{{historyLoading}}" class="history-state">正在加载历史对话…</text>
         <view wx:if="{{historyError}}" class="history-state"><text class="error">{{historyError}}</text><button class="pill" bindtap="onOpenHistory">重新加载</button></view>
