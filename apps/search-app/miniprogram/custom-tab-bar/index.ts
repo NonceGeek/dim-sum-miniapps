@@ -7,7 +7,8 @@ const SPRITE_COLUMNS = 16, SPRITE_ROWS = 8
 let sprite: Promise<string> | null = null
 function buildSprite(component: WechatMiniprogram.Component.TrivialInstance): Promise<string> {
   const info = wx.getSystemInfoSync()
-  const frame = Math.round(160 * info.windowWidth / 750), ratio = Math.min(info.pixelRatio || 1, 2)
+  // iPad-wide windows make the sheet huge; keep each canvas side within the 4096px iOS limit or the bake fails silently.
+  const frame = Math.round(160 * info.windowWidth / 750), ratio = Math.min(info.pixelRatio || 1, 2, 4096 / (frame * SPRITE_COLUMNS))
   const frames = SPRITE_COLUMNS * SPRITE_ROWS
   return new Promise((resolve, reject) => {
     component.setData({ orbBuilder: `width:${frame * SPRITE_COLUMNS}px;height:${frame * SPRITE_ROWS}px;` }, () => {
@@ -45,13 +46,14 @@ Component({
     hidden: false,
     orbSprite: '',
     orbBuilder: '',
+    orbFallback: false,
     tabs,
   },
   lifetimes: {
     attached() { if (this.properties.current) this.setData({ value: this.properties.current }) },
     ready() {
       if (!sprite) sprite = buildSprite(this)
-      sprite.then(path => this.setData({ orbSprite: path, orbBuilder: '' }), () => { sprite = null; this.setData({ orbBuilder: '' }) })
+      sprite.then(path => this.setData({ orbSprite: path, orbBuilder: '' }), error => { console.warn('[orb] sprite bake failed, using CSS ring', error); sprite = null; this.setData({ orbBuilder: '', orbFallback: true }) })
     },
   },
   methods: {

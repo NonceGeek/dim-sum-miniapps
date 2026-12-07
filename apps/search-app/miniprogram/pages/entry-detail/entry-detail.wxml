@@ -57,7 +57,7 @@
         </block>
 
       </scroll-view>
-      <view class="share-tabs"><button class="share-tab share-tab--active" open-type="share" bindtap="onShareClose">分享卡片</button><button class="share-tab" bindtap="onOpenFeedback">问题反馈</button></view>
+      <view class="share-tabs"><button class="share-tab share-tab--active" open-type="share">分享卡片</button><button class="share-tab" bindtap="onOpenFeedback">问题反馈</button></view>
     </view>
   </view>
   <feedback-sheet visible="{{feedbackVisible}}" types="{{feedbackTypes}}" selected-index="{{feedbackType}}" text="{{feedbackText}}" submitting="{{feedbackSubmitting}}" bind:close="onFeedbackClose" bind:typechange="onFeedbackType" bind:textchange="onFeedbackInput" bind:submit="onFeedbackSubmit" />

@@ -163,6 +163,7 @@ Page({
   onShareAppMessage() {
     const shareId = this._shareId || createRequestId()
     track('mp_share', { entryId: this.data.id, shareId, channel: 'chat' })
+    if (this.data.shareVisible) this.setData({ shareVisible: false })
     return { title: `粤语表达分享`, path: `/pages/entry-detail/entry-detail?id=${encodeURIComponent(this.data.id)}&from=share&sid=${shareId}` }
   },
   onPreviewImage(event: WechatMiniprogram.BaseEvent<WechatMiniprogram.IAnyObject, { url: string }>) {

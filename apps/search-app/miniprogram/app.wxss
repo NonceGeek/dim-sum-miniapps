@@ -232,8 +232,13 @@ page {
 }
 
 /* Idle search border follows the theme with blue and cyan highlights. */
-.search-glow--idle{position:relative;overflow:hidden;isolation:isolate}
+.search-glow--idle{position:relative;overflow:hidden;isolation:isolate;transform:translateZ(0);-webkit-mask-image:-webkit-radial-gradient(white,black)}
 .search-glow--idle::before{content:'';position:absolute;left:50%;top:50%;width:1200rpx;height:1200rpx;background:conic-gradient(from 0deg,transparent 0deg,var(--ds-home-search-border) 60deg,var(--ds-primary) 105deg,var(--ds-accent) 135deg,var(--ds-secondary-container) 145deg,transparent 175deg,transparent 240deg,var(--ds-primary) 285deg,var(--ds-accent) 315deg,transparent 350deg);transform:translate(-50%,-50%) rotate(0deg);animation:search-theme-orbit 6s linear infinite;pointer-events:none}
-.search-glow--idle .search-shell{position:relative;z-index:1}
+.search-glow--idle .search-shell{position:relative;z-index:1;transform:translateZ(0)}
 @keyframes search-theme-orbit{to{transform:translate(-50%,-50%) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.search-glow--idle::before{animation:none}}
+
+/* iPadOS < 14.5 has no flex gap; it gained `inset` in the same release, so that gates this spacing fallback. */
+@supports not (inset: 0) {
+  .search-shell > view:not(:first-child), .search-shell > text:not(:first-child), .search-shell > button:not(:first-child), .search-shell > image:not(:first-child), .search-shell > input:not(:first-child), .search-shell > navigator:not(:first-child), .search-shell > label:not(:first-child), .search-shell > textarea:not(:first-child) { margin-left: 16rpx; }
+}

@@ -9,7 +9,7 @@
 .scene-skeleton { position: relative; overflow: hidden; }
 .scene-skeleton__block { background: var(--ds-surface-low); }
 .scene-skeleton__label { width: 104rpx; height: 36rpx; border-radius: 8rpx; }
-.scene-skeleton::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, var(--ds-surface) 50%, transparent 80%); opacity: .65; transform: translateX(-100%); animation: scene-shimmer 1.5s ease-in-out infinite; }
+.scene-skeleton::after { content: ''; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(100deg, transparent 20%, var(--ds-surface) 50%, transparent 80%); opacity: .65; transform: translateX(-100%); animation: scene-shimmer 1.5s ease-in-out infinite; }
 @keyframes scene-shimmer { to { transform: translateX(100%); } }
 
 .daily-word{letter-spacing:0;overflow-wrap:anywhere}.meaning-dot{flex-shrink:0}.daily-loading{margin-top:32rpx}.daily-skeleton-line{height:40rpx;border-radius:8rpx;margin:20rpx 0}.daily-skeleton-line--short{width:65%}.daily-retry{margin-top:24rpx!important;color:var(--ds-home-blue);font-size:26rpx;padding:20rpx 0;text-align:left}
@@ -27,3 +27,19 @@
 .search-clear { flex: none; display: flex; align-items: center; justify-content: center; width: 32rpx; height: 64rpx; }
 
 .page .search-submit { font-size:26rpx; }
+
+/* iPadOS < 14.5 has no flex gap; it gained `inset` in the same release, so that gates this spacing fallback. */
+@supports not (inset: 0) {
+  .section-title > view:not(:first-child), .section-title > text:not(:first-child), .section-title > button:not(:first-child), .section-title > image:not(:first-child), .section-title > input:not(:first-child), .section-title > navigator:not(:first-child), .section-title > label:not(:first-child), .section-title > textarea:not(:first-child) { margin-left: 14rpx; }
+  .history-list > view:not(:first-child), .history-list > text:not(:first-child), .history-list > button:not(:first-child), .history-list > image:not(:first-child), .history-list > input:not(:first-child), .history-list > navigator:not(:first-child), .history-list > label:not(:first-child), .history-list > textarea:not(:first-child) { margin-left: 16rpx; }
+  .history-chip > view:not(:first-child), .history-chip > text:not(:first-child), .history-chip > button:not(:first-child), .history-chip > image:not(:first-child), .history-chip > input:not(:first-child), .history-chip > navigator:not(:first-child), .history-chip > label:not(:first-child), .history-chip > textarea:not(:first-child) { margin-left: 12rpx; }
+  .scenes > view:not(:first-child), .scenes > text:not(:first-child), .scenes > button:not(:first-child), .scenes > image:not(:first-child), .scenes > input:not(:first-child), .scenes > navigator:not(:first-child), .scenes > label:not(:first-child), .scenes > textarea:not(:first-child) { margin-left: 20rpx; }
+  .scene-card > view:not(:first-child), .scene-card > text:not(:first-child), .scene-card > button:not(:first-child), .scene-card > image:not(:first-child), .scene-card > input:not(:first-child), .scene-card > navigator:not(:first-child), .scene-card > label:not(:first-child), .scene-card > textarea:not(:first-child) { margin-top: 22rpx; }
+  .daily-heading > view:not(:first-child), .daily-heading > text:not(:first-child), .daily-heading > button:not(:first-child), .daily-heading > image:not(:first-child), .daily-heading > input:not(:first-child), .daily-heading > navigator:not(:first-child), .daily-heading > label:not(:first-child), .daily-heading > textarea:not(:first-child) { margin-left: 16rpx; }
+  .daily-main > view:not(:first-child), .daily-main > text:not(:first-child), .daily-main > button:not(:first-child), .daily-main > image:not(:first-child), .daily-main > input:not(:first-child), .daily-main > navigator:not(:first-child), .daily-main > label:not(:first-child), .daily-main > textarea:not(:first-child) { margin-left: 16rpx; }
+  .daily-meaning > view:not(:first-child), .daily-meaning > text:not(:first-child), .daily-meaning > button:not(:first-child), .daily-meaning > image:not(:first-child), .daily-meaning > input:not(:first-child), .daily-meaning > navigator:not(:first-child), .daily-meaning > label:not(:first-child), .daily-meaning > textarea:not(:first-child) { margin-left: 14rpx; }
+  .daily-footer > view:not(:first-child), .daily-footer > text:not(:first-child), .daily-footer > button:not(:first-child), .daily-footer > image:not(:first-child), .daily-footer > input:not(:first-child), .daily-footer > navigator:not(:first-child), .daily-footer > label:not(:first-child), .daily-footer > textarea:not(:first-child) { margin-left: 12rpx; }
+  .daily-tags { margin-bottom: -12rpx; }
+  .daily-tags > view, .daily-tags > text, .daily-tags > button, .daily-tags > image, .daily-tags > input, .daily-tags > navigator, .daily-tags > label, .daily-tags > textarea { margin: 0 12rpx 12rpx 0; }
+  .page .daily-usage > view:not(:first-child), .page .daily-usage > text:not(:first-child), .page .daily-usage > button:not(:first-child), .page .daily-usage > image:not(:first-child), .page .daily-usage > input:not(:first-child), .page .daily-usage > navigator:not(:first-child), .page .daily-usage > label:not(:first-child), .page .daily-usage > textarea:not(:first-child) { margin-left: 20rpx; }
+}

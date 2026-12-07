@@ -1,7 +1,7 @@
 :host { display: block; }
 .model-container { overflow: hidden; border: 1rpx solid var(--ds-border, #e5e5e5); border-radius: var(--ds-radius-card, 24rpx); background: var(--ds-surface, #fff); }
 .model-preview { position: relative; background: var(--ds-surface-low, #f6f7fa); }
-.model-status { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20rpx; padding: 32rpx; color: var(--ds-outline, #717786); font-size: 26rpx; line-height: 40rpx; text-align: center; }
+.model-status { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20rpx; padding: 32rpx; color: var(--ds-outline, #717786); font-size: 26rpx; line-height: 40rpx; text-align: center; }
 .model-status--loading { pointer-events: none; }
 .model-status button, .model-toolbar button { width: auto; margin: 0; padding: 8rpx 20rpx; border: 0; border-radius: 999rpx; color: var(--ds-primary, #0058bc); background: var(--ds-home-blue-soft, #eaf1ff); font-size: 24rpx; line-height: 36rpx; }
 button::after { border: 0; }
@@ -10,3 +10,10 @@ button::after { border: 0; }
 .model-toolbar { flex-wrap: wrap; }
 .model-toolbar-actions { display: flex; align-items: center; gap: 12rpx; margin-left: auto; }
 .model-toolbar-actions button { flex: none; white-space: nowrap; }
+
+/* iPadOS < 14.5 has no flex gap; it gained `inset` in the same release, so that gates this spacing fallback. */
+@supports not (inset: 0) {
+  .model-status-item { margin-top: 20rpx; }
+  .model-toolbar-actions { margin-left: 16rpx; }
+  .model-toolbar-button + .model-toolbar-button { margin-left: 12rpx; }
+}

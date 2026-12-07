@@ -132,3 +132,9 @@ button.feedback-save {
 .feedback-label { display: block; }
 button.feedback-save { padding: 0 24rpx; line-height: normal; border: 0; }
 .feedback-save::after { border: 0; }
+
+/* iPadOS < 14.5 has no flex gap; it gained `inset` in the same release, so that gates this spacing fallback. */
+@supports not (inset: 0) {
+  .feedback-types { justify-content: space-between; margin-bottom: -16rpx; }
+  .feedback-type { margin-bottom: 16rpx; }
+}

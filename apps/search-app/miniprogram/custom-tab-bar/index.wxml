@@ -18,6 +18,7 @@
     <view wx:if="{{item.value === '/pages/assistant/assistant'}}" class="assistant-orb {{value === item.value ? 'assistant-orb--selected' : ''}}">
       <view class="assistant-orb__surface"><text class="assistant-orb__label">{{item.label}}</text></view>
       <view wx:if="{{orbSprite && value !== item.value}}" class="assistant-orb__ring" aria-hidden="{{true}}"><view class="assistant-orb__ring-rows"><image class="assistant-orb__ring-sheet" src="{{orbSprite}}" /></view></view>
+      <view wx:elif="{{orbFallback && value !== item.value}}" class="assistant-orb__ring assistant-orb__ring--css" aria-hidden="{{true}}" />
     </view>
     <block wx:else>{{item.label}}</block>
   </t-tab-bar-item>

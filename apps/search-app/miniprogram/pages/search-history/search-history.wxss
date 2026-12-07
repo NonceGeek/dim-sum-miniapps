@@ -5,3 +5,10 @@
 .history-bottom{position:fixed;bottom:0;left:0;right:0;box-sizing:border-box;padding:20rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));background:var(--ds-bg)}
 .history-page .history-clear{display:flex;align-items:center;justify-content:center;width:100%;height:88rpx;box-sizing:border-box;margin:0;padding:0 24rpx;border-radius: var(--ds-radius-button, 999rpx);background:var(--ds-login-gradient);color:var(--ds-on-primary);font-size:28rpx;line-height:normal;font-weight:600}
 .history-empty{font-size:28rpx;color:var(--ds-outline);line-height:44rpx}
+
+/* iPadOS < 14.5 has no flex gap; it gained `inset` in the same release, so that gates this spacing fallback. */
+@supports not (inset: 0) {
+  .history-queries { margin-bottom: -16rpx; }
+  .history-queries > view, .history-queries > text, .history-queries > button, .history-queries > image, .history-queries > input, .history-queries > navigator, .history-queries > label, .history-queries > textarea { margin: 0 16rpx 16rpx 0; }
+  .history-query > view:not(:first-child), .history-query > text:not(:first-child), .history-query > button:not(:first-child), .history-query > image:not(:first-child), .history-query > input:not(:first-child), .history-query > navigator:not(:first-child), .history-query > label:not(:first-child), .history-query > textarea:not(:first-child) { margin-left: 8rpx; }
+}

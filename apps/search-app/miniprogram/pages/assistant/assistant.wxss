@@ -59,13 +59,13 @@
 .suggestion-chip--disabled{opacity:.45}
 .composer{flex-shrink:0;padding:12rpx 0 8rpx}
 .composer-frame{position:relative;isolation:isolate;border-radius:36rpx}
-.composer-frame::before{display:none;content:'';position:absolute;inset:-2rpx;border-radius:38rpx;background:linear-gradient(110deg,#8b85f3,#d77ac5,#edaa7d,#9c92f1);background-size:240% 100%;filter:blur(16rpx);opacity:.2;animation:composer-aura-flow 6s ease-in-out infinite alternate;pointer-events:none}
+.composer-frame::before{display:none;content:'';position:absolute;top:-2rpx;right:-2rpx;bottom:-2rpx;left:-2rpx;border-radius:38rpx;background:linear-gradient(110deg,#8b85f3,#d77ac5,#edaa7d,#9c92f1);background-size:240% 100%;filter:blur(16rpx);opacity:.2;animation:composer-aura-flow 6s ease-in-out infinite alternate;pointer-events:none}
 @keyframes composer-aura-flow{from{background-position:0% 50%;opacity:.14}to{background-position:100% 50%;opacity:.24}}
 .input-row{z-index:1;position:relative;display:block;width:100%;height:228rpx;min-height:228rpx;box-sizing:border-box;padding:24rpx;border-radius:36rpx;overflow:hidden;isolation:isolate;background:var(--ds-border);box-shadow:0 3rpx 10rpx rgba(60,60,70,.12)}
 .composer-border{display:none;content:'';position:absolute;left:50%;top:50%;width:1000rpx;height:1000rpx;background:conic-gradient(from 0deg,#9285ed 0deg,#ad80eb 55deg,#e887bb 110deg,#eda679 160deg,#d185cf 210deg,#9389ee 265deg,#ed8eb4 315deg,#9285ed 360deg);transform:translate(-50%,-50%) rotate(0deg);animation:composer-border-flow 4s linear infinite;pointer-events:none}
 .composer-frame--active::before,.composer-frame--active .composer-border{display:block}
 .composer-frame--active .input-row{box-shadow:0 3rpx 10rpx rgba(123,92,155,.1)}
-.composer-body{position:absolute;inset:2rpx;border-radius:34rpx;background:var(--ds-bg)}
+.composer-body{position:absolute;top:2rpx;right:2rpx;bottom:2rpx;left:2rpx;border-radius:34rpx;background:var(--ds-bg)}
 @keyframes composer-border-flow{to{transform:translate(-50%,-50%) rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.composer-border,.composer-frame::before{animation:none}}
 .composer-input{z-index:1;position:absolute;left:24rpx;top:24rpx;display:block;width:calc(100% - 48rpx);height:88rpx;box-sizing:border-box;font-size:28rpx;line-height:1.6;color:var(--ds-text);padding:0}
@@ -147,3 +147,25 @@
 .quiz-action::after{border:0}
 .quiz-action[disabled]{opacity:.5}
 .quiz-action-hint{display:block;margin-top:12rpx;font-size:24rpx;color:var(--ds-text-secondary)}
+
+/* iPadOS < 14.5 has no flex gap; it gained `inset` in the same release, so that gates this spacing fallback. */
+@supports not (inset: 0) {
+  .welcome-title > view:not(:first-child), .welcome-title > text:not(:first-child), .welcome-title > button:not(:first-child), .welcome-title > image:not(:first-child), .welcome-title > input:not(:first-child), .welcome-title > navigator:not(:first-child), .welcome-title > label:not(:first-child), .welcome-title > textarea:not(:first-child) { margin-left: 14rpx; }
+  .welcome-prompts > view:not(:first-child), .welcome-prompts > text:not(:first-child), .welcome-prompts > button:not(:first-child), .welcome-prompts > image:not(:first-child), .welcome-prompts > input:not(:first-child), .welcome-prompts > navigator:not(:first-child), .welcome-prompts > label:not(:first-child), .welcome-prompts > textarea:not(:first-child) { margin-top: 16rpx; }
+  .user-content > view:not(:first-child), .user-content > text:not(:first-child), .user-content > button:not(:first-child), .user-content > image:not(:first-child), .user-content > input:not(:first-child), .user-content > navigator:not(:first-child), .user-content > label:not(:first-child), .user-content > textarea:not(:first-child) { margin-left: 12rpx; }
+  .word-head > view:not(:first-child), .word-head > text:not(:first-child), .word-head > button:not(:first-child), .word-head > image:not(:first-child), .word-head > input:not(:first-child), .word-head > navigator:not(:first-child), .word-head > label:not(:first-child), .word-head > textarea:not(:first-child) { margin-left: 20rpx; }
+  .word-footer > view:not(:first-child), .word-footer > text:not(:first-child), .word-footer > button:not(:first-child), .word-footer > image:not(:first-child), .word-footer > input:not(:first-child), .word-footer > navigator:not(:first-child), .word-footer > label:not(:first-child), .word-footer > textarea:not(:first-child) { margin-left: 16rpx; }
+  .detail > view:not(:first-child), .detail > text:not(:first-child), .detail > button:not(:first-child), .detail > image:not(:first-child), .detail > input:not(:first-child), .detail > navigator:not(:first-child), .detail > label:not(:first-child), .detail > textarea:not(:first-child) { margin-left: 8rpx; }
+  .example-row > view:not(:first-child), .example-row > text:not(:first-child), .example-row > button:not(:first-child), .example-row > image:not(:first-child), .example-row > input:not(:first-child), .example-row > navigator:not(:first-child), .example-row > label:not(:first-child), .example-row > textarea:not(:first-child) { margin-left: 16rpx; }
+  .suggestions { margin-bottom: -12rpx; }
+  .suggestions > view, .suggestions > text, .suggestions > button, .suggestions > image, .suggestions > input, .suggestions > navigator, .suggestions > label, .suggestions > textarea { margin: 0 12rpx 12rpx 0; }
+  .history-new > view:not(:first-child), .history-new > text:not(:first-child), .history-new > button:not(:first-child), .history-new > image:not(:first-child), .history-new > input:not(:first-child), .history-new > navigator:not(:first-child), .history-new > label:not(:first-child), .history-new > textarea:not(:first-child) { margin-left: 16rpx; }
+  .history-item > view:not(:first-child), .history-item > text:not(:first-child), .history-item > button:not(:first-child), .history-item > image:not(:first-child), .history-item > input:not(:first-child), .history-item > navigator:not(:first-child), .history-item > label:not(:first-child), .history-item > textarea:not(:first-child) { margin-left: 12rpx; }
+  .progress-heading > view:not(:first-child), .progress-heading > text:not(:first-child), .progress-heading > button:not(:first-child), .progress-heading > image:not(:first-child), .progress-heading > input:not(:first-child), .progress-heading > navigator:not(:first-child), .progress-heading > label:not(:first-child), .progress-heading > textarea:not(:first-child) { margin-left: 12rpx; }
+  .progress-step > view:not(:first-child), .progress-step > text:not(:first-child), .progress-step > button:not(:first-child), .progress-step > image:not(:first-child), .progress-step > input:not(:first-child), .progress-step > navigator:not(:first-child), .progress-step > label:not(:first-child), .progress-step > textarea:not(:first-child) { margin-left: 12rpx; }
+  .comparison-field .example-row > view:not(:first-child), .comparison-field .example-row > text:not(:first-child), .comparison-field .example-row > button:not(:first-child), .comparison-field .example-row > image:not(:first-child), .comparison-field .example-row > input:not(:first-child), .comparison-field .example-row > navigator:not(:first-child), .comparison-field .example-row > label:not(:first-child), .comparison-field .example-row > textarea:not(:first-child) { margin-left: 16rpx; }
+  .quiz-heading > view:not(:first-child), .quiz-heading > text:not(:first-child), .quiz-heading > button:not(:first-child), .quiz-heading > image:not(:first-child), .quiz-heading > input:not(:first-child), .quiz-heading > navigator:not(:first-child), .quiz-heading > label:not(:first-child), .quiz-heading > textarea:not(:first-child) { margin-left: 16rpx; }
+  .quiz-options > view:not(:first-child), .quiz-options > text:not(:first-child), .quiz-options > button:not(:first-child), .quiz-options > image:not(:first-child), .quiz-options > input:not(:first-child), .quiz-options > navigator:not(:first-child), .quiz-options > label:not(:first-child), .quiz-options > textarea:not(:first-child) { margin-top: 12rpx; }
+  .quiz-actions { margin-bottom: -12rpx; }
+  .quiz-actions > view, .quiz-actions > text, .quiz-actions > button, .quiz-actions > image, .quiz-actions > input, .quiz-actions > navigator, .quiz-actions > label, .quiz-actions > textarea { margin: 0 12rpx 12rpx 0; }
+}

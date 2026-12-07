@@ -270,3 +270,8 @@
 .login-box .guest-login-btn{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%!important;height:100rpx!important;min-height:100rpx;margin:24rpx 0 0;padding:0 24rpx;border-radius:var(--ds-dialog-pill);font-size:32rpx;font-weight:600;line-height:normal}
 
 .login-box > .login-btn,.login-box > .guest-login-btn{margin:0!important}.login-box > .login-btn + .login-btn,.login-box > .login-btn + .guest-login-btn{margin-top:24rpx!important}
+
+/* iPadOS < 14.5 has no flex gap; it gained `inset` in the same release, so that gates this spacing fallback. */
+@supports not (inset: 0) {
+  .code-input-row > view:not(:first-child), .code-input-row > text:not(:first-child), .code-input-row > button:not(:first-child), .code-input-row > image:not(:first-child), .code-input-row > input:not(:first-child), .code-input-row > navigator:not(:first-child), .code-input-row > label:not(:first-child), .code-input-row > textarea:not(:first-child) { margin-left: 16rpx; }
+}
