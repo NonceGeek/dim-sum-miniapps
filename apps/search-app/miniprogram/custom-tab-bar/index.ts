@@ -4,11 +4,26 @@ import { drawOrbWaves, ORB_LOOP_SECONDS } from '../utils/orb-waves'
 // The orb ring is baked once into a sprite sheet and played back as a plain image with CSS steps.
 // A live <canvas> is a native layer: it floats above popups and lags behind page transitions.
 const SPRITE_COLUMNS = 16, SPRITE_ROWS = 8
-let sprite: Promise<string> | null = null
-function buildSprite(component: WechatMiniprogram.Component.TrivialInstance): Promise<string> {
+// Bump when drawOrbWaves changes so stale sheets on disk are not reused.
+const SPRITE_VERSION = 1
+let sprite: Promise<string> | null = null, spritePath = ''
+function spriteSize() {
   const info = wx.getSystemInfoSync()
   // iPad-wide windows make the sheet huge; keep each canvas side within the 4096px iOS limit or the bake fails silently.
   const frame = Math.round(160 * info.windowWidth / 750), ratio = Math.min(info.pixelRatio || 1, 2, 4096 / (frame * SPRITE_COLUMNS))
+  return { frame, ratio }
+}
+// The baked sheet is kept in user data so later cold starts show the ring at once instead of re-baking.
+function spriteCachePath() {
+  const { frame, ratio } = spriteSize()
+  return `${wx.env.USER_DATA_PATH}/orb-ring-v${SPRITE_VERSION}-${frame}-${Math.round(ratio * 100)}.png`
+}
+function cachedSprite(): string {
+  const path = spriteCachePath()
+  try { wx.getFileSystemManager().accessSync(path); return path } catch { return '' }
+}
+function buildSprite(component: WechatMiniprogram.Component.TrivialInstance): Promise<string> {
+  const { frame, ratio } = spriteSize(), cachePath = spriteCachePath()
   const frames = SPRITE_COLUMNS * SPRITE_ROWS
   return new Promise((resolve, reject) => {
     component.setData({ orbBuilder: `width:${frame * SPRITE_COLUMNS}px;height:${frame * SPRITE_ROWS}px;` }, () => {
@@ -21,7 +36,10 @@ function buildSprite(component: WechatMiniprogram.Component.TrivialInstance): Pr
           ctx.setTransform(ratio, 0, 0, ratio, (index % SPRITE_COLUMNS) * frame * ratio, Math.floor(index / SPRITE_COLUMNS) * frame * ratio)
           drawOrbWaves(ctx, frame, index / frames * ORB_LOOP_SECONDS)
         }
-        wx.canvasToTempFilePath({ canvas, fileType: 'png', destWidth: canvas.width, destHeight: canvas.height, success: result => resolve(result.tempFilePath), fail: reject } as WechatMiniprogram.CanvasToTempFilePathOption)
+        wx.canvasToTempFilePath({ canvas, fileType: 'png', destWidth: canvas.width, destHeight: canvas.height, success: result => {
+          // Persisting is best effort: the temp file still works for this launch.
+          wx.getFileSystemManager().copyFile({ srcPath: result.tempFilePath, destPath: cachePath, success: () => resolve(cachePath), fail: () => resolve(result.tempFilePath) })
+        }, fail: reject } as WechatMiniprogram.CanvasToTempFilePathOption)
       })
     })
   })
@@ -52,8 +70,12 @@ Component({
   lifetimes: {
     attached() { if (this.properties.current) this.setData({ value: this.properties.current }) },
     ready() {
+      if (!spritePath && !sprite) spritePath = cachedSprite()
+      if (spritePath) { this.setData({ orbSprite: spritePath }); return }
       if (!sprite) sprite = buildSprite(this)
-      sprite.then(path => this.setData({ orbSprite: path, orbBuilder: '' }), error => { console.warn('[orb] sprite bake failed, using CSS ring', error); sprite = null; this.setData({ orbBuilder: '', orbFallback: true }) })
+      // Show the CSS ring while the sheet bakes so the first launch is never ringless.
+      if (!this.data.orbSprite) this.setData({ orbFallback: true })
+      sprite.then(path => { spritePath = path; this.setData({ orbSprite: path, orbBuilder: '', orbFallback: false }) }, error => { console.warn('[orb] sprite bake failed, using CSS ring', error); sprite = null; this.setData({ orbBuilder: '', orbFallback: true }) })
     },
   },
   methods: {
