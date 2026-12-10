@@ -134,7 +134,7 @@ button::after {
 .ds-elevated-card {
   border-radius: var(--ds-radius-card, 24rpx);
 }
-/* 查粤语 / 我的 labels (icon + text); the 粤AI orb label has its own size. */
+/* 查粤语 / 我的 labels (icon + text); the AI小助手 orb label has its own size. */
 .t-tab-bar-item__text--small {
   font-size: 24rpx;
   line-height: 30rpx;

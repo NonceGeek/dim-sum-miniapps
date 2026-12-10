@@ -55,7 +55,7 @@ type ChatRow = {
   progressOpen?: boolean;
   progressTime?: string;
 };
-// Shared by the 粤AI tab and the stacked chat page opened from search results / entry details.
+// Shared by the AI小助手 tab and the stacked chat page opened from search results / entry details.
 export function registerAssistantPage() {
   Page({
     data: {
@@ -439,7 +439,7 @@ export function registerAssistantPage() {
       this.send(
         action === "explain" ? quizResultLabel(quiz) : "再来一组同类练习",
         "action",
-        action === "explain" ? "让粤AI讲解" : "再来一组同类练习",
+        action === "explain" ? "让AI小助手讲解" : "再来一组同类练习",
       );
     },
     onSuggestion(event: WechatMiniprogram.BaseEvent) {

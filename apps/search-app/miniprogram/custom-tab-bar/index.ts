@@ -47,7 +47,7 @@ function buildSprite(component: WechatMiniprogram.Component.TrivialInstance): Pr
 
 const tabs = [
   { icon: "search", label: "查粤语", value: "/pages/index/index" },
-  { icon: "chat", label: "粤AI", value: "/pages/assistant/assistant" },
+  { icon: "chat", label: "AI", value: "/pages/assistant/assistant" },
   { icon: "bookmark", label: "我的", value: "/pages/profile/profile" },
 ];
 

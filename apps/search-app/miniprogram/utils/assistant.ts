@@ -17,7 +17,7 @@ export async function openAssistant(host: WechatMiniprogram.Page.Instance<any, a
   track('assistant_entry_click', context.query ? { ...context, query: context.query.slice(0, 100) } : context)
   const open = () => {
     pending = { context, text }
-    const switchToTab = () => wx.switchTab({ url: '/pages/assistant/assistant', fail: () => { pending = null; wx.showToast({ title: '粤AI打开失败，请重试', icon: 'none' }) } })
+    const switchToTab = () => wx.switchTab({ url: '/pages/assistant/assistant', fail: () => { pending = null; wx.showToast({ title: 'AI小助手打开失败，请重试', icon: 'none' }) } })
     // Stacked pages slide a chat page in; switchTab from them would flash the home tab while closing the stack.
     if (TAB_ROUTES.includes(host.route)) switchToTab()
     else wx.navigateTo({ url: '/pages/assistant-chat/assistant-chat', fail: switchToTab })
@@ -39,8 +39,8 @@ export function assistantErrorMessage(error: unknown): string {
   if (failure?.statusCode === 401 || failure?.code === 'AUTH_REQUIRED') return '登录已过期，请重新登录'
   if (failure?.code === 'AUTH_CANCELLED') return '登录状态已变化，请重试'
   if (failure?.statusCode === 404) return '会话已失效，请新开会话'
-  if (failure?.statusCode === 503) return '粤AI暂时无法回答，请稍后再试。'
-  return failure?.data?.error || '粤AI暂时无法回答，请稍后再试。'
+  if (failure?.statusCode === 503) return 'AI小助手暂时无法回答，请稍后再试。'
+  return failure?.data?.error || 'AI小助手暂时无法回答，请稍后再试。'
 }
 export type AssistantUpdate = { text: string; blocks: AssistantBlock[]; status: string; activities: AssistantActivity[]; elapsedMs?: number; error?: string }
 export function sendAssistant(id: string, message: AssistantMessage, context: AssistantContext, update: (value: AssistantUpdate) => void) {
@@ -69,7 +69,7 @@ export function sendAssistant(id: string, message: AssistantMessage, context: As
       }
       case 'text-delta': if (typeof event.delta === 'string') value.text += event.delta; break
       case 'finish': finished = true; value.elapsedMs = event.messageMetadata?.timing?.elapsedMs; value.status = ''; if (!value.activities.length) value.activities = timingActivities(event.messageMetadata?.timing?.tools); break
-      case 'error': streamFailed = true; value.error = typeof event.errorText === 'string' ? event.errorText : '粤AI暂时无法回答，请稍后再试。'; value.status = ''; break
+      case 'error': streamFailed = true; value.error = typeof event.errorText === 'string' ? event.errorText : 'AI小助手暂时无法回答，请稍后再试。'; value.status = ''; break
       default: return
     }
     emit()
