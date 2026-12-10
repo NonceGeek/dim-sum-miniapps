@@ -79,8 +79,10 @@ export function sendAssistant(id: string, message: AssistantMessage, context: As
     let token = await auth.ensureLogin()
     const sessionValid = () => { if (cancelled || version !== auth.getSessionVersion()) throw Object.assign(new Error('Session changed'), { code: 'AUTH_CANCELLED' }) }
     // Use streaming wherever supported, including DevTools. Never replay a submitted prompt on a stream failure.
-    const info = wx.getSystemInfoSync()
-    const streaming = wx.canIUse('RequestTask.onChunkReceived') && compareVersion(info.SDKVersion, '2.20.1') >= 0
+    // getAppBaseInfo itself needs 2.20.1; older libraries fall back and then fail the version check.
+    const base = (wx as { getAppBaseInfo?: () => { SDKVersion: string } }).getAppBaseInfo
+    const { SDKVersion } = base ? base() : wx.getSystemInfoSync()
+    const streaming = wx.canIUse('RequestTask.onChunkReceived') && compareVersion(SDKVersion, '2.20.1') >= 0
     async function attempt(): Promise<void> {
       const parser = makeParser()
       sessionValid()

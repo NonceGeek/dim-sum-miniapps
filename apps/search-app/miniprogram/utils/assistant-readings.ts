@@ -13,7 +13,8 @@ export function createReadingCache(fetchEntry: (id: string) => Promise<{ allJyut
         const id = entry.entryId
         if (!id || values.has(id)) return Promise.resolve()
         if (!pending.has(id)) {
-          pending.set(id, fetchEntry(id).then(result => { if (result.allJyutping) values.set(id, result.allJyutping) }).catch(() => { /* Keep the original card if enrichment fails. */ }).finally(() => pending.delete(id)))
+          // Empty results are remembered; failures may retry on the next answer.
+          pending.set(id, fetchEntry(id).then(result => { values.set(id, result.allJyutping || '') }).catch(() => { /* Keep the original card if enrichment fails. */ }).finally(() => pending.delete(id)))
         }
         return pending.get(id)
       }))

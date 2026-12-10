@@ -2,6 +2,7 @@ import { createQuizState, quizResultLabel } from "../../utils/assistant-quiz";
 import { API } from "../../config/api";
 import { applyAppearance } from "../../utils/appearance";
 import { auth, requireLogin, restoreLoginState } from "../../utils/auth";
+import { showCommonDialog } from "@dim-sum/common-dialog";
 import {
   assistantErrorMessage,
   assistantLogin,
@@ -80,6 +81,7 @@ export function registerAssistantPage() {
       activeConversation: "",
     },
     _id: "",
+    _expired: false,
     _context: { source: "tab" } as AssistantContext,
     onLoad() {
       restoreLoginState();
@@ -126,7 +128,8 @@ export function registerAssistantPage() {
         this._version = auth.getSessionVersion();
       }
       const entry = takeAssistantEntry();
-      if (entry) {
+      // A plain tab tap resumes the current conversation; only entries with a first question start a new one.
+      if (entry?.text) {
         this.reset();
         this._context = entry.context;
       }
@@ -152,6 +155,7 @@ export function registerAssistantPage() {
       this._request = null;
       this.stopAudio();
       this._id = createRequestId();
+      this._expired = false;
       this._context = { source: "tab" };
       this.setData({
         examples: randomExamples(),
@@ -267,8 +271,9 @@ export function registerAssistantPage() {
           this.setData({ historyOpening: "" });
       }
     },
-    async onDeleteHistory(event: WechatMiniprogram.BaseEvent) {
-      const id = event.currentTarget.dataset.id as string;
+    // Tap the trash icon on the open conversation, or long-press any conversation in the list.
+    onDeleteHistory(event: WechatMiniprogram.BaseEvent) {
+      const { id, title } = event.currentTarget.dataset as { id?: string; title?: string };
       if (
         !id ||
         this.data.busy ||
@@ -277,14 +282,17 @@ export function registerAssistantPage() {
       )
         return;
       const version = auth.getSessionVersion();
-      const confirmation = await wx.showModal({
-        title: "删除对话",
-        content: "删除后无法恢复，确定删除这条对话？",
+      showCommonDialog(this, {
+        title: "删除这条对话？",
+        content: `删除「${title || "新对话"}」后无法恢复。`,
+        showCancel: true,
+        cancelText: "取消",
         confirmText: "删除",
-        confirmColor: "#ba1a1a",
+        onConfirm: () => this.removeHistory(id, version),
       });
+    },
+    async removeHistory(id: string, version: number) {
       if (
-        !confirmation.confirm ||
         version !== auth.getSessionVersion() ||
         this.data.busy ||
         this.data.historyDeleting
@@ -321,7 +329,7 @@ export function registerAssistantPage() {
           this.setData({
             remaining: quota.remaining,
             quotaError: "",
-            quotaLabel: `今日剩余 ${quota.remaining}/30 次`,
+            quotaLabel: `今日剩余 ${quota.remaining}/${quota.limit} 次`,
           });
       } catch (error) {
         if (
@@ -476,6 +484,11 @@ export function registerAssistantPage() {
       if (!(await requireLogin(this, () => this.send(text, kind, displayText))))
         return;
       if (this.data.busy) return;
+      if (this._expired) {
+        const context = this._context;
+        this.reset();
+        this._context = context;
+      }
       const run = ++this._run,
         version = auth.getSessionVersion(),
         rowId = createRequestId();
@@ -567,10 +580,12 @@ export function registerAssistantPage() {
           patch({
             text: update.text,
             nodes: assistantMarkdown(update.text),
-            blocks: displayBlocks(update.blocks).map((block) =>
-              block.type === "text"
-                ? { ...block, nodes: assistantMarkdown(block.markdown || "") }
-                : block,
+            blocks: this._readings.apply(
+              displayBlocks(update.blocks).map((block) =>
+                block.type === "text"
+                  ? { ...block, nodes: assistantMarkdown(block.markdown || "") }
+                  : block,
+              ),
             ),
             status: update.status,
             activities: update.activities,
@@ -580,7 +595,6 @@ export function registerAssistantPage() {
                 ? ""
                 : (update.elapsedMs / 1000).toFixed(1),
           });
-          this.refreshReadings();
         },
       );
       try {
@@ -597,17 +611,22 @@ export function registerAssistantPage() {
         const failure = error as {
           code?: string;
           statusCode?: number;
-          data?: { code?: string };
+          data?: { code?: string; quota?: { limit?: number } };
         };
-        if (failure.data?.code === "QUOTA_EXCEEDED")
-          this.setData({ remaining: 0, quotaLabel: "今日剩余 0/30 次" });
-        if (failure.statusCode === 404) this._id = createRequestId();
+        if (failure.data?.code === "QUOTA_EXCEEDED") {
+          const limit = failure.data.quota?.limit;
+          this.setData({ remaining: 0, quotaLabel: limit ? `今日剩余 0/${limit} 次` : "今日次数已用完" });
+        }
+        // Keep the error visible; the next message clears the stale rows and starts a new conversation.
+        if (failure.statusCode === 404) this._expired = true;
         if (failure.code === "AUTH_REQUIRED" || failure.statusCode === 401) {
           this.reset();
           this.setData({ loggedIn: false });
           assistantLogin(this, () => this.onShow());
         }
       } finally {
+        // Look up full readings once per answer, not on every streamed delta.
+        this.refreshReadings();
         if (run === this._run) {
           clearInterval(this._progressTimer ?? 0);
           this._progressTimer = undefined;
