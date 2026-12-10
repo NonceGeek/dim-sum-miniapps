@@ -37,14 +37,16 @@ export function createAssistantStream(onEvent: (event: Record<string, any>) => v
 }
 
 export type AssistantEntry = { entryId: string; entryName: string; jyutping?: string; allJyutping?: string; content?: { sections?: { jyutping?: string | null }[] }; meaning?: string; assets?: { audioUrl?: string }; source?: { categoryName?: string; categoryDisplayName?: string | null } }
-export type AssistantBlock = { type: string; questions?: QuizQuestion[]; answered?: number; correct?: number; complete?: boolean; title?: string; entry?: AssistantEntry; entries?: AssistantEntry[]; items?: string[]; markdown?: string; columns?: string[]; rows?: { label?: string; cells: { kind: string; text?: string; entry?: AssistantEntry; columnLabel?: string; nodes?: ReturnType<typeof assistantMarkdown> }[] }[] }
+export type AssistantBlock = { type: string; answerBlockType?: string; answerBlockIndex?: number; questions?: QuizQuestion[]; answered?: number; correct?: number; complete?: boolean; title?: string; entry?: AssistantEntry; entries?: AssistantEntry[]; items?: string[]; markdown?: string; columns?: string[]; rows?: { label?: string; cells: { kind: string; text?: string; entry?: AssistantEntry; columnLabel?: string; position?: number; nodes?: ReturnType<typeof assistantMarkdown> }[] }[] }
 /** Comparison rows become stacked cards on mobile; corpus results reuse example lists. */
 export function displayBlocks(blocks: AssistantBlock[]): AssistantBlock[] {
-  const displayed = blocks.flatMap(block => {
+  const displayed = blocks.flatMap((source, index) => {
+    const block = { ...source, answerBlockType: source.answerBlockType ?? source.type, answerBlockIndex: source.answerBlockIndex ?? index }
+    let position = 0
     if (block.type === 'quiz') return block.questions?.length ? [block] : []
     if (['word_card', 'example_list', 'suggestions', 'text'].includes(block.type)) return [block]
     if (block.type === 'corpus_results') return [{ ...block, type: 'example_list' }]
-    if (block.type === 'compare_table') return [{ ...block, rows: (block.rows || []).map(row => ({ ...row, cells: (row.cells || []).map((cell, index) => ({ ...cell, columnLabel: block.columns?.[index] || '', ...(cell.entry ? { entry: { ...cell.entry, allJyutping: allEntryJyutping(cell.entry) } } : {}), ...(cell.kind === 'text' ? { nodes: assistantMarkdown(cell.text || '—') } : {}) })) })) }]
+    if (block.type === 'compare_table') return [{ ...block, rows: (block.rows || []).map(row => ({ ...row, cells: (row.cells || []).map((cell, index) => ({ ...cell, ...(cell.kind === 'entry' && cell.entry ? { position: position++ } : {}), columnLabel: block.columns?.[index] || '', ...(cell.entry ? { entry: { ...cell.entry, allJyutping: allEntryJyutping(cell.entry) } } : {}), ...(cell.kind === 'text' ? { nodes: assistantMarkdown(cell.text || '—') } : {}) })) })) }]
     return []
   })
   return displayed.map(block => ({ ...block,

@@ -12,7 +12,8 @@ import {
 } from "../../utils/assistant";
 import { assistantMarkdown, displayBlocks } from "../../utils/assistant-stream";
 import { createRequestId } from "../../utils/identity";
-import { trackPage } from "../../utils/analytics";
+import { track, trackPage } from "../../utils/analytics";
+import { observeAudio } from "../../utils/media-analytics";
 import { observeAudioLoading } from "../../utils/page-media";
 import {
   listConversations,
@@ -401,6 +402,17 @@ export function registerAssistantPage() {
         !item.options[oi]
       )
         return;
+      track("assistant_quiz_answer", {
+        conversationId: this._id,
+        answerBlockType: "quiz",
+        answerBlockIndex: quiz.answerBlockIndex ?? bi,
+        questionId: item.questionId,
+        optionIndex: oi,
+        correct: oi === item.answerIndex,
+        questionIndex: qi,
+        questionCount: quiz.questions!.length,
+        fromHistory: !!message?.fromHistory,
+      });
       this._quiz.answer(row, bi, qi, oi);
       this.setData({
         messages: this.data.messages.map((message) =>
@@ -423,7 +435,19 @@ export function registerAssistantPage() {
       );
     },
     onSuggestion(event: WechatMiniprogram.BaseEvent) {
-      this.send(event.currentTarget.dataset.text);
+      if (this.data.busy || this.data.remaining === 0) return;
+      const { row, block, index } = event.currentTarget.dataset;
+      const position = Number(index);
+      const answer = this.data.messages.find((item) => item.id === row)?.blocks[Number(block)];
+      const text = row ? answer?.items?.[position] : this.data.examples[position];
+      if (!text || (row && answer?.type !== "suggestions")) return;
+      track("assistant_suggestion_click", {
+        conversationId: this._id,
+        origin: row ? "suggestions" : "welcome",
+        action: "send", text: text.slice(0, 100), position,
+        ...(row && answer ? { answerBlockType: "suggestions", answerBlockIndex: answer.answerBlockIndex ?? Number(block) } : {}),
+      });
+      this.send(text);
     },
     onToggleProgress(event: WechatMiniprogram.BaseEvent) {
       const id = event.currentTarget.dataset.id;
@@ -613,10 +637,19 @@ export function registerAssistantPage() {
     },
     onEntry(event: WechatMiniprogram.BaseEvent) {
       const id = event.currentTarget.dataset.id;
-      if (id)
+      if (id) {
+        const context = this.answerContext(event);
+        if (context) track("assistant_card_click", { ...context, entryId: id });
         wx.navigateTo({
           url: `/pages/entry-detail/entry-detail?id=${encodeURIComponent(id)}`,
         });
+      }
+    },
+    answerContext(event: WechatMiniprogram.BaseEvent) {
+      const { row, block, index } = event.currentTarget.dataset;
+      const answer = this.data.messages.find((item) => item.id === row)?.blocks[Number(block)];
+      if (!answer) return;
+      return { conversationId: this._id, answerBlockType: answer.answerBlockType ?? answer.type, answerBlockIndex: answer.answerBlockIndex ?? Number(block), position: Number(index) };
     },
     stopAudio() {
       this._audioCancel?.();
@@ -635,7 +668,13 @@ export function registerAssistantPage() {
       if (!url) return;
       const audio = wx.createInnerAudioContext();
       this._audio = audio;
-      this._audioCancel = observeAudioLoading(audio);
+      const cancelLoading = observeAudioLoading(audio);
+      const context = this.answerContext(event);
+      const observation = context ? observeAudio(audio, url, {
+        ...context, surface: "assistant", entryId: event.currentTarget.dataset.id,
+        target: context.answerBlockType === "word_card" ? "expression" : "example",
+      }) : undefined;
+      this._audioCancel = () => { cancelLoading(); observation?.cancel(); };
       audio.onPlay(() => this.setData({ playingUrl: url }));
       audio.onEnded(() => this.stopAudio());
       audio.onError(() => {

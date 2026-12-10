@@ -1,13 +1,13 @@
 <template name="entry">
-  <view class="word" data-id="{{entry.entryId}}" bindtap="onEntry">
-    <view class="word-head"><view class="word-content"><text class="word-name">{{entry.entryName}}</text><text wx:if="{{entry.allJyutping || entry.jyutping}}" class="reading reading--featured">{{entry.allJyutping || entry.jyutping}}</text></view><button wx:if="{{entry.assets.audioUrl}}" class="audio audio--featured" aria-label="{{playingUrl === entry.assets.audioUrl ? '停止播放' : '播放发音'}}" data-url="{{entry.assets.audioUrl}}" catchtap="onAudio"><t-icon name="{{playingUrl === entry.assets.audioUrl ? 'pause' : 'sound'}}" size="36rpx" /></button></view>
+  <view class="word" data-id="{{entry.entryId}}" data-row="{{row}}" data-block="{{bi}}" data-index="{{position}}" bindtap="onEntry">
+    <view class="word-head"><view class="word-content"><text class="word-name">{{entry.entryName}}</text><text wx:if="{{entry.allJyutping || entry.jyutping}}" class="reading reading--featured">{{entry.allJyutping || entry.jyutping}}</text></view><button wx:if="{{entry.assets.audioUrl}}" class="audio audio--featured" aria-label="{{playingUrl === entry.assets.audioUrl ? '停止播放' : '播放发音'}}" data-url="{{entry.assets.audioUrl}}" data-id="{{entry.entryId}}" data-row="{{row}}" data-block="{{bi}}" data-index="{{position}}" catchtap="onAudio"><t-icon name="{{playingUrl === entry.assets.audioUrl ? 'pause' : 'sound'}}" size="36rpx" /></button></view>
     <text wx:if="{{entry.meaning}}" class="meaning">{{entry.meaning}}</text>
     <view class="word-footer"><text class="word-source">{{entry.source.categoryDisplayName || entry.source.categoryName || ''}}</text><view class="detail"><text>查看词条</text><t-icon name="arrow-right-up" size="28rpx" /></view></view>
   </view>
 </template>
 <template name="example">
-  <view class="example-row" data-id="{{entry.entryId}}" bindtap="onEntry" hover-class="example-row--pressed">
-    <button wx:if="{{entry.assets.audioUrl}}" class="audio audio--example" aria-label="{{playingUrl === entry.assets.audioUrl ? '停止播放' : '播放例句'}}" data-url="{{entry.assets.audioUrl}}" catchtap="onAudio"><t-icon name="{{playingUrl === entry.assets.audioUrl ? 'pause' : 'sound'}}" size="32rpx" /></button>
+  <view class="example-row" data-id="{{entry.entryId}}" data-row="{{row}}" data-block="{{bi}}" data-index="{{position}}" bindtap="onEntry" hover-class="example-row--pressed">
+    <button wx:if="{{entry.assets.audioUrl}}" class="audio audio--example" aria-label="{{playingUrl === entry.assets.audioUrl ? '停止播放' : '播放例句'}}" data-url="{{entry.assets.audioUrl}}" data-id="{{entry.entryId}}" data-row="{{row}}" data-block="{{bi}}" data-index="{{position}}" catchtap="onAudio"><t-icon name="{{playingUrl === entry.assets.audioUrl ? 'pause' : 'sound'}}" size="32rpx" /></button>
     <view class="example-content"><text class="example-name">{{entry.entryName}}</text><text wx:if="{{entry.allJyutping || entry.jyutping}}" class="reading">{{entry.allJyutping || entry.jyutping}}</text><text wx:if="{{entry.meaning}}" class="meaning">{{entry.meaning}}</text></view>
     <view class="example-link" aria-label="查看词条"><t-icon name="arrow-right-up" size="32rpx" /></view>
   </view>
@@ -15,7 +15,7 @@
 <view class="assistant ds-page {{appearanceTheme === 'dark' ? 'assistant--dark' : ''}}" style="{{appearanceStyle}}">
   <view class="heading"><view class="heading-actions"><view class="history-trigger" aria-role="button" aria-label="打开历史对话" bindtap="onOpenHistory"><t-icon name="menu-fold" size="44rpx" /></view></view></view>
   <scroll-view class="messages" scroll-y scroll-into-view="{{bottom}}" scroll-with-animation>
-    <view wx:if="{{!messages.length}}" class="welcome"><view class="welcome-title"><image class="assistant-sparkle welcome-sparkle" src="/assets/sparkle.svg" aria-hidden="{{true}}" /><text class="title">想学点咩粤语？</text></view><view class="welcome-prompts"><button wx:for="{{examples}}" wx:for-item="example" wx:key="*this" class="starter" data-text="{{example}}" bindtap="onSuggestion">{{example}}</button></view></view>
+    <view wx:if="{{!messages.length}}" class="welcome"><view class="welcome-title"><image class="assistant-sparkle welcome-sparkle" src="/assets/sparkle.svg" aria-hidden="{{true}}" /><text class="title">想学点咩粤语？</text></view><view class="welcome-prompts"><button wx:for="{{examples}}" wx:for-item="example" wx:key="*this" class="starter" data-index="{{index}}" bindtap="onSuggestion">{{example}}</button></view></view>
     <view wx:for="{{messages}}" wx:key="id" id="message-{{item.id}}" class="message message--{{item.role}} {{item.action ? 'message--action' : ''}}">
       <view wx:if="{{item.role === 'user'}}" class="user-content"><image wx:if="{{item.action}}" class="action-cursor" src="/assets/mouse-pointer-click.svg" aria-hidden="{{true}}" /><text class="user-text">{{item.text}}</text></view>
       <block wx:else>
@@ -25,15 +25,15 @@
           <view wx:if="{{item.progressOpen}}" class="progress-details"><view wx:if="{{item.status && !item.activities.length}}" class="progress-step"><t-icon name="ai-search" size="28rpx" /><text class="progress-step-label progress-step-label--running">等待服务端响应…</text><text class="progress-time">{{item.progressTime}} 秒</text></view><view wx:for="{{item.activities}}" wx:for-item="activity" wx:key="id" class="progress-step"><t-icon name="ai-search" size="28rpx" /><text class="progress-step-label {{activity.state === 'running' ? 'progress-step-label--running' : ''}}">{{activity.state === 'running' ? '正在' : activity.state === 'interrupted' ? '已中断：' : ''}}{{activity.label}}{{activity.query ? '「' + activity.query + '」' : ''}}</text><text class="progress-time">{{activity.elapsed}} 秒</text></view></view>
         </view>
         <view wx:for="{{item.blocks}}" wx:for-item="block" wx:for-index="blockIndex" wx:key="index" class="block">
-          <template wx:if="{{block.type === 'word_card' && block.entry}}" is="entry" data="{{entry:block.entry, playingUrl}}" />
-          <block wx:elif="{{block.type === 'example_list'}}"><text wx:if="{{block.title}}" class="block-title">{{block.title}}</text><view class="example-list"><template wx:for="{{block.entries}}" wx:for-item="entry" wx:key="entryId" is="example" data="{{entry, playingUrl}}" /></view></block>
+          <template wx:if="{{block.type === 'word_card' && block.entry}}" is="entry" data="{{entry:block.entry, playingUrl, row:item.id, bi:blockIndex, position:0}}" />
+          <block wx:elif="{{block.type === 'example_list'}}"><text wx:if="{{block.title}}" class="block-title">{{block.title}}</text><view class="example-list"><template wx:for="{{block.entries}}" wx:for-item="entry" wx:for-index="entryIndex" wx:key="entryId" is="example" data="{{entry, playingUrl, row:item.id, bi:blockIndex, position:entryIndex}}" /></view></block>
           <view wx:elif="{{block.type === 'compare_table'}}" class="comparison">
             <text wx:if="{{block.title}}" class="block-title">{{block.title}}</text>
             <view wx:for="{{block.rows}}" wx:for-item="comparisonRow" wx:key="index" class="comparison-card">
               <text wx:if="{{comparisonRow.label}}" class="comparison-title">{{comparisonRow.label}}</text>
               <view wx:for="{{comparisonRow.cells}}" wx:for-item="cell" wx:key="index" class="comparison-field">
                 <text wx:if="{{cell.columnLabel}}" class="comparison-label">{{cell.columnLabel}}</text>
-                <template wx:if="{{cell.kind === 'entry' && cell.entry}}" is="example" data="{{entry:cell.entry, playingUrl}}" />
+                <template wx:if="{{cell.kind === 'entry' && cell.entry}}" is="example" data="{{entry:cell.entry, playingUrl, row:item.id, bi:blockIndex, position:cell.position}}" />
                 <rich-text wx:elif="{{cell.kind === 'text'}}" class="comparison-text" nodes="{{cell.nodes}}" />
               </view>
             </view>
@@ -47,7 +47,7 @@
             </view>
             <view wx:if="{{block.complete}}" class="quiz-complete"><text class="quiz-score">完成啦，答对 {{block.correct}}/{{block.questions.length}} 题</text><view class="quiz-actions"><button wx:if="{{block.correct < block.questions.length}}" class="quiz-action" disabled="{{busy || remaining === 0}}" data-row="{{item.id}}" data-block="{{blockIndex}}" data-action="explain" bindtap="onQuizAction">让粤AI讲解</button><button class="quiz-action" disabled="{{busy || remaining === 0}}" data-row="{{item.id}}" data-block="{{blockIndex}}" data-action="again" bindtap="onQuizAction">再来一组</button></view><text class="quiz-action-hint">继续提问将使用 1 次额度</text></view>
           </view>
-          <view wx:elif="{{block.type === 'suggestions'}}" class="suggestions"><view wx:for="{{block.items}}" wx:for-item="suggestion" wx:key="*this" class="suggestion-chip {{busy || remaining === 0 ? 'suggestion-chip--disabled' : ''}}" aria-role="button" aria-disabled="{{busy || remaining === 0}}" data-text="{{suggestion}}" bindtap="onSuggestion">{{suggestion}}</view></view>
+          <view wx:elif="{{block.type === 'suggestions'}}" class="suggestions"><view wx:for="{{block.items}}" wx:for-item="suggestion" wx:key="*this" class="suggestion-chip {{busy || remaining === 0 ? 'suggestion-chip--disabled' : ''}}" aria-role="button" aria-disabled="{{busy || remaining === 0}}" data-row="{{item.id}}" data-block="{{blockIndex}}" data-index="{{index}}" bindtap="onSuggestion">{{suggestion}}</view></view>
           <rich-text wx:elif="{{block.type === 'text'}}" nodes="{{block.nodes}}" />
         </view>
         <rich-text wx:if="{{item.text}}" nodes="{{item.nodes}}" />

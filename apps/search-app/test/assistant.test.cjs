@@ -231,3 +231,60 @@ test('entry click tracking caps query at 100 characters without trimming the cha
   await api.openAssistant({ route: 'pages/index/index' }, { source: 'daily_entry', entryId: 'e1' })
   assert.equal(JSON.stringify(tracked[1]), JSON.stringify(['assistant_entry_click', { source: 'daily_entry', entryId: 'e1' }]))
 })
+
+test('assistant interactions keep source locations, ignore disabled suggestions and deduplicate quiz answers', () => {
+  let page
+  const tracked = [], sent = [], navigated = []
+  const exports = {}
+  vm.runInNewContext(ts.transpileModule(fs.readFileSync('apps/search-app/miniprogram/pages/assistant/assistant-page.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText, {
+    exports, Page: value => { page = value }, wx: { navigateTo: value => navigated.push(value) },
+    require: name => name.endsWith('/config/api') ? { API: { examples_pool: ['欢迎'] } }
+      : name.endsWith('/analytics') ? { track: (name, props) => tracked.push({ name, props }) }
+      : name.endsWith('/assistant-quiz') ? moduleAt('assistant-quiz')
+      : name.endsWith('/assistant-readings') ? { createReadingCache: () => ({}) } : {},
+  })
+  exports.registerAssistantPage()
+  const blocks = stream.displayBlocks([{ type: 'unknown' }, { type: 'corpus_results', entries: [{ entryId: 'entry' }] }, { type: 'suggestions', items: ['再举例'] }, { type: 'quiz', questions: [{ questionId: 1752, options: [{ text: '敏感选项' }, { text: '答案' }], answerIndex: 1 }] }])
+  const host = { ...page, _id: 'conversation', data: { ...page.data, examples: ['欢迎'], messages: [{ id: 'row', fromHistory: false, blocks: page._quiz.apply('row', blocks) }] }, setData(value) { Object.assign(this.data, value) }, send(text) { sent.push(text) } }
+  const event = data => ({ currentTarget: { dataset: data } })
+  host.onSuggestion(event({ index: 0 }))
+  assert.deepEqual(JSON.parse(JSON.stringify(tracked.pop())), { name: 'assistant_suggestion_click', props: { conversationId: 'conversation', origin: 'welcome', action: 'send', text: '欢迎', position: 0 } })
+  host.data.busy = true
+  host.onSuggestion(event({ row: 'row', block: 1, index: 0 }))
+  host.data.busy = false; host.data.remaining = 0
+  host.onSuggestion(event({ row: 'row', block: 1, index: 0 }))
+  assert.equal(tracked.length, 0)
+  host.data.remaining = 10
+  host.onSuggestion(event({ row: 'row', block: 1, index: 0 }))
+  assert.equal(tracked[0].props.answerBlockIndex, 2)
+  host.onEntry(event({ row: 'row', block: 0, index: 0, id: 'entry' }))
+  assert.equal(tracked[1].props.answerBlockType, 'corpus_results')
+  assert.equal(tracked[1].props.answerBlockIndex, 1)
+  assert.equal(navigated.length, 1)
+  const answer = event({ row: 'row', block: 2, question: 0, option: 1 })
+  host.onQuizAnswer(answer); host.onQuizAnswer(answer)
+  assert.equal(tracked.filter(e => e.name === 'assistant_quiz_answer').length, 1)
+  assert.equal(tracked.at(-1).props.correct, true)
+  assert.equal(tracked.at(-1).props.fromHistory, false)
+  assert.equal(tracked.at(-1).props.answerBlockIndex, 3)
+  host._quiz.clear()
+  host.data.messages = [{ id: 'row', fromHistory: true, blocks: host._quiz.apply('row', blocks) }]
+  host.onQuizAnswer(answer)
+  assert.equal(tracked.at(-1).props.fromHistory, true)
+  assert.equal(tracked.at(-1).props.questionId, 1752)
+  assert.equal(JSON.stringify(tracked).includes('敏感选项'), false)
+  assert.deepEqual(sent, ['欢迎', '再举例'])
+})
+
+test('display locations survive repeated transforms and comparison positions count entry cells only', () => {
+  const blocks = stream.displayBlocks([{ type: 'unknown' }, { type: 'compare_table', rows: [
+    { cells: [{ kind: 'text', text: '说明' }, { kind: 'entry', entry: { entryId: 'a' } }] },
+    { cells: [{ kind: 'entry', entry: { entryId: 'b' } }] },
+  ] }, { type: 'corpus_results', entries: [] }])
+  const again = stream.displayBlocks(blocks)
+  assert.equal(again[0].answerBlockIndex, 1)
+  assert.equal(again[0].rows[0].cells[1].position, 0)
+  assert.equal(again[0].rows[1].cells[0].position, 1)
+  assert.equal(again[1].answerBlockType, 'corpus_results')
+  assert.equal(again[1].answerBlockIndex, 2)
+})

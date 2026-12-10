@@ -153,3 +153,33 @@ test('v2 audio emits asset/block/example locations without legacy sense indices'
   assert.equal('exampleIndex' in events[1].props, false)
   assert.equal(events[2].props.exampleIndex, 4)
 })
+
+test('assistant audio uses independent schema, new playback sessions and one failure per attempt', () => {
+  const a = setup(), { observeAudio } = a.load('utils/media-analytics.ts')
+  const context = { surface: 'assistant', entryId: 'entry', target: 'expression', position: 0, conversationId: 'conversation', answerBlockType: 'word_card', answerBlockIndex: 2 }
+  function start() {
+    const callbacks = {}
+    const player = Object.fromEntries(['Play', 'Error', 'Stop', 'Ended'].map(name => ['on' + name, fn => { callbacks[name] = fn }]))
+    return { callbacks, handle: observeAudio(player, 'https://cdn.test/a.mp3?signature=secret#x', context) }
+  }
+  const first = start()
+  a.flushAnalytics(); assert.equal(a.requests.length, 0)
+  first.callbacks.Play(); first.callbacks.Play(); first.handle.cancel()
+  a.flushAnalytics()
+  const second = start(); second.callbacks.Play(); a.flushAnalytics()
+  const events = a.requests.flatMap(r => r.data.events)
+  assert.equal(events.length, 2)
+  assert.notEqual(events[0].props.playSessionId, events[1].props.playSessionId)
+  for (const { props } of events) {
+    assert.equal(props.audioId, '/a.mp3')
+    for (const key of ['schemaVersion', 'senseIndex', 'sectionIndex', 'blockIndex', 'exampleIndex']) assert.equal(key in props, false)
+    assert.equal(props.answerBlockIndex, 2)
+  }
+  const failed = start(); failed.callbacks.Error({ errCode: 10002 }); failed.callbacks.Error({ errCode: 10002 }); a.flushAnalytics()
+  assert.equal(a.requests[2].data.events.length, 1)
+  assert.equal(a.requests[2].data.events[0].props.errorType, 'network')
+  const left = start(); left.handle.cancel(); a.fire(); a.flushAnalytics()
+  assert.equal(a.requests.length, 3)
+  start(); a.fire(); a.flushAnalytics()
+  assert.equal(a.requests[3].data.events[0].props.errorType, 'timeout')
+})
