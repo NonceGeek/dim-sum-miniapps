@@ -143,18 +143,6 @@ button::after {
   overflow: visible;
   z-index: 2;
 }
-.assistant-tab .t-tab-bar-item__content--tag,
-.assistant-tab .t-tab-bar-item__content--tag.t-tab-bar-item__content--checked {
-  position: relative;
-  box-sizing: border-box;
-  width: 112rpx;
-  height: 112rpx;
-  margin: 0 auto;
-  transform: translateY(-32rpx);
-  border-radius: 50%;
-  color: var(--ds-text);
-  background: transparent;
-}
 /* Homepage, search results, and login accents. */
 page {
   --ds-home-blue: #0068ff;

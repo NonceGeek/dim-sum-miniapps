@@ -14,6 +14,11 @@
   width: 112rpx;
   height: 112rpx;
   border-radius: 50%;
+  /* Lift the orb above the bar from inside: base library 2.27.3 (iOS 12) ignores app.wxss rules that reach
+     into TDesign through t-class, so the item content keeps its 80rpx height and centres the orb. */
+  transform: translateY(-16rpx);
+  /* Above the bar's top border (TDesign draws it with z-index 1), which otherwise crosses the raised orb. */
+  z-index: 2;
   box-shadow: 0 3rpx 18rpx rgba(176, 133, 210, 0.15);
   animation: assistant-halo-breathe 4s ease-in-out infinite;
 }
