@@ -4,10 +4,17 @@ export const ORB_LOOP_SECONDS = 16
 const step = Math.PI * 2 / ORB_LOOP_SECONDS
 const layerSpeeds = [2 * step, 2 * step, 3 * step, 3 * step]
 
+// Idle is the soft pastel ring; active matches the selected orb's blue → purple → pink → orange gradient.
+export const ORB_PALETTES = {
+  idle: ['#8b8aff', '#bc79ee', '#ed87ba', '#efbd76'],
+  active: ['#587cff', '#b645ee', '#ec429c', '#ff732a'],
+}
+export type OrbPalette = keyof typeof ORB_PALETTES
+
 // Independent phases deform each contour; the artwork itself never rotates.
-export function drawOrbWaves(ctx: any, size: number, time: number) {
+export function drawOrbWaves(ctx: any, size: number, time: number, palette: OrbPalette = 'idle') {
   ctx.clearRect(0, 0, size, size)
-  const colors = ['#8b8aff', '#bc79ee', '#ed87ba', '#efbd76']
+  const colors = ORB_PALETTES[palette]
   for (let layer = 0; layer < colors.length; layer++) {
     const phase = layer * 1.7
     ctx.beginPath()
