@@ -3,7 +3,7 @@ export const API = {
   baseUrl: "https://search.aidimsum.com/api/miniprogram",
   authBaseUrl: "https://search.aidimsum.com/api/miniprogram",
   miniprogramApp: "search-app",
-  version: "2026121002",
+  version: "20261211",
   examples_pool: [
     "饭堂点讲？",
     "“咩”同“乜”有咩分别？",

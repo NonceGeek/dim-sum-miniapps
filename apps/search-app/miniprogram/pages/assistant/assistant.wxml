@@ -71,7 +71,7 @@
         <view class="send {{busy ? 'send--stop' : remaining === 0 || !hasInput ? 'send--disabled' : ''}}" aria-role="button" aria-label="{{busy ? '停止回答' : '发送消息'}}" aria-disabled="{{!busy && (remaining === 0 || !hasInput)}}" bindtap="onSend"><view wx:if="{{busy}}" class="send-stop-icon"></view><t-icon wx:else name="arrow-up" size="36rpx" /></view>
       </view>
     </view></view></view>
-    <text class="disclaimer">AI 回答仅供参考，请结合实际语境使用</text>
+    <view class="disclaimer"><text class="disclaimer-label">内容由 AI 生成</text><text>，仅供参考，请结合实际语境使用</text></view>
   </view>
   <t-drawer visible="{{historyVisible}}" placement="left" bind:close="onCloseHistory" style="{{appearanceStyle}};--td-drawer-width:560rpx;--td-drawer-bg-color:var(--ds-bg);--td-drawer-sidebar-height:0;--td-drawer-footer-padding-bottom:0;">
     <view class="history-panel">
